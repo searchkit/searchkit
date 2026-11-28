@@ -1,5 +1,11 @@
 # searchkit
 
+## 4.19.1
+
+### Patch Changes
+
+- [#1471](https://github.com/searchkit/searchkit/pull/1471) [`3b022b1`](https://github.com/searchkit/searchkit/commit/3b022b1d17b9653122fba3f1adfdc8b48bdf083c) Thanks [@bardrop](https://github.com/bardrop)! - Give each nested filter its own `inner_hits` name. Refining two facets on the same nested path (or a nested facet and a nested numeric filter) made Elasticsearch fail with `[inner_hits] already contains an entry for key [path]`. The first clause keeps the default name (the path); the others are named `path_2`, `path_3`, ... ([#1376](https://github.com/searchkit/searchkit/issues/1376))
+
 ## 4.19.0
 
 ### Minor Changes
