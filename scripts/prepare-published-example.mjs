@@ -4,11 +4,21 @@
 //   <destDir>/e2e  copy of the Playwright tests (their own `import ... from 'searchkit'` resolve to npm too)
 // Both are outside the workspace and installed with plain npm.
 // Usage: node scripts/prepare-published-example.mjs <destDir>
-import { cpSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { cpSync, readFileSync, writeFileSync, existsSync, realpathSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 
-const root = resolve(new URL('..', import.meta.url).pathname)
+const root = realpathSync(resolve(new URL('..', import.meta.url).pathname))
+const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'))
+
+// Node's lookup inside the workspace: the package.json of the nearest node_modules/<dep> at or above `from`. From a
+// package's real path in pnpm's store, that is the dependency (or peer) pnpm linked for that package.
+const findInstalled = (from, dep) => {
+  for (let dir = from; dir.startsWith(root); dir = dirname(dir)) {
+    const file = join(dir, 'node_modules', dep, 'package.json')
+    if (existsSync(file)) return file
+  }
+}
 const dest = resolve(process.argv[2] || '')
 if (!process.argv[2]) throw new Error('usage: prepare-published-example.mjs <destDir>')
 
@@ -54,12 +64,10 @@ const prepare = (project, to, { addAll = false } = {}) => {
       !/\/(node_modules|\.next|\.turbo|playwright-report|test-results)(\/|$)/.test(src)
   })
   const pkgPath = join(to, 'package.json')
-  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
+  const pkg = readJson(pkgPath)
   const installedVersion = (dep) => {
-    for (const base of [project, '.']) {
-      const file = join(root, base, 'node_modules', dep, 'package.json')
-      if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8')).version
-    }
+    const file = findInstalled(join(root, project), dep)
+    return file && readJson(file).version
   }
   const searchkitDeps = []
   for (const field of ['dependencies', 'devDependencies']) {
@@ -76,6 +84,19 @@ const prepare = (project, to, { addAll = false } = {}) => {
     Object.assign(pkg.dependencies, versions)
     searchkitDeps.splice(0, searchkitDeps.length, ...Object.keys(versions))
   }
+  // npm installs the required peers of the dependencies too (e.g. algoliasearch for react-instantsearch, whose types
+  // the example's components need). Pin the ones the project doesn't list to the version pnpm linked for them.
+  const listed = { ...pkg.dependencies, ...pkg.devDependencies }
+  for (const dep of Object.keys(listed)) {
+    const file = findInstalled(join(root, project), dep)
+    if (!file) continue
+    const { peerDependencies = {}, peerDependenciesMeta = {} } = readJson(file)
+    for (const peer of Object.keys(peerDependencies)) {
+      if (peer in listed || peerDependenciesMeta[peer]?.optional) continue
+      const peerFile = findInstalled(realpathSync(dirname(file)), peer)
+      if (peerFile) (pkg.dependencies ??= {})[peer] = listed[peer] = readJson(peerFile).version
+    }
+  }
   for (const [field, deps] of Object.entries(pkg)) {
     if (!/dependencies$/i.test(field)) continue
     const workspaceDep = Object.entries(deps).find(([, range]) =>
@@ -85,8 +106,9 @@ const prepare = (project, to, { addAll = false } = {}) => {
   }
   writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
 
-  // outside the workspace, so a plain npm install pulls everything from the registry
-  execFileSync('npm', ['install', '--no-audit', '--no-fund', '--legacy-peer-deps'], {
+  // outside the workspace, so a plain npm install pulls everything from the registry. No --legacy-peer-deps: that
+  // skips peers, which a user's install has.
+  execFileSync('npm', ['install', '--no-audit', '--no-fund'], {
     cwd: to,
     stdio: 'inherit'
   })
