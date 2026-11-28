@@ -43,8 +43,16 @@ describe('Nested Facets, filters and results', () => {
             "user.": {
               "aggs": {
                 "user.first": {
+                  "aggs": {
+                    "parent_doc_count": {
+                      "reverse_nested": {},
+                    },
+                  },
                   "terms": {
                     "field": "user.first.keyword",
+                    "order": {
+                      "parent_doc_count": "desc",
+                    },
                     "size": 10,
                   },
                 },
@@ -133,8 +141,16 @@ describe('Nested Facets, filters and results', () => {
             "user.": {
               "aggs": {
                 "user.first": {
+                  "aggs": {
+                    "parent_doc_count": {
+                      "reverse_nested": {},
+                    },
+                  },
                   "terms": {
                     "field": "user.first.keyword",
+                    "order": {
+                      "parent_doc_count": "desc",
+                    },
                     "size": 10,
                   },
                 },
@@ -228,8 +244,16 @@ describe('Nested Facets, filters and results', () => {
             "user.": {
               "aggs": {
                 "user.price$_entries": {
+                  "aggs": {
+                    "parent_doc_count": {
+                      "reverse_nested": {},
+                    },
+                  },
                   "terms": {
                     "field": "user.price",
+                    "order": {
+                      "parent_doc_count": "desc",
+                    },
                     "size": 10,
                   },
                 },
@@ -325,14 +349,30 @@ describe('Nested Facets, filters and results', () => {
             "user.": {
               "aggs": {
                 "user.first": {
+                  "aggs": {
+                    "parent_doc_count": {
+                      "reverse_nested": {},
+                    },
+                  },
                   "terms": {
                     "field": "user.first.keyword",
+                    "order": {
+                      "parent_doc_count": "desc",
+                    },
                     "size": 10,
                   },
                 },
                 "user.price$_entries": {
+                  "aggs": {
+                    "parent_doc_count": {
+                      "reverse_nested": {},
+                    },
+                  },
                   "terms": {
                     "field": "user.price",
+                    "order": {
+                      "parent_doc_count": "desc",
+                    },
                     "size": 10,
                   },
                 },

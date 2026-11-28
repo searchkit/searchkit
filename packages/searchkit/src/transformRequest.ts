@@ -21,29 +21,43 @@ import {
   SearchSettingsConfig
 } from './types'
 import { AlgoliaMultipleQueriesQuery, ElasticsearchSearchRequest, QueryConfig } from './types'
-import { createRegexQuery, deepMerge, getFacet, isNestedFacet } from './utils'
+import { createRegexQuery, deepMerge, getFacet, isNestedFacet, NESTED_PARENT_COUNT } from './utils'
 
-const TermAggregation = (field: string, size: number, search: string, order?: FacetValueOrder) => {
+const TermAggregation = (
+  field: string,
+  size: number,
+  search: string,
+  order?: FacetValueOrder,
+  nested = false
+) => {
   const searchInclude = search && search.length > 0 ? { include: createRegexQuery(search) } : {}
-  const bucketOrder = order === 'alpha' ? { order: { _key: 'asc' as const } } : {}
+  // a nested facet counts (and so picks its most common values by) the parent documents
+  const bucketOrder =
+    order === 'alpha'
+      ? { order: { _key: 'asc' as const } }
+      : nested
+      ? { order: { [NESTED_PARENT_COUNT]: 'desc' as const } }
+      : {}
   return {
     terms: {
       field,
       size,
       ...bucketOrder,
       ...searchInclude
-    }
+    },
+    ...(nested && { aggs: { [NESTED_PARENT_COUNT]: { reverse_nested: {} } } })
   }
 }
 
 const getTermAggregation = (facet: FacetAttribute, size: number, search: string) => {
   let aggEntries = {}
   const order = typeof facet !== 'string' && 'order' in facet ? facet.order : undefined
+  const nested = isNestedFacet(facet)
   const AggregationFn =
     typeof facet !== 'string' && 'facetQuery' in facet
       ? facet.facetQuery
       : (field: string, aggSize: number, aggSearch: string) =>
-          TermAggregation(field, aggSize, aggSearch, order)
+          TermAggregation(field, aggSize, aggSearch, order, nested)
 
   const getInnerAggs = (facetName: string, field: string): any => {
     if (typeof facet === 'string' || facet.type === 'string') {
