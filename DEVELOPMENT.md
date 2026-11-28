@@ -60,7 +60,9 @@ pnpm test
 ## End-to-end tests
 
 The `e2e` workspace holds [Playwright](https://playwright.dev) tests that drive `examples/with-ui-nextjs-react`
-in a real browser against a **real Elasticsearch** seeded with `sample-data/electronics-ecommerce`. Unlike the
+in a real browser against a **real Elasticsearch** seeded with `sample-data/electronics-ecommerce` (the `products`
+index) and `e2e/fixtures/marketplace.json` (the `marketplace` index: products sold by several suppliers, stored as a
+nested field and used by the example's `/marketplace` page). Unlike the
 functional tests above, nothing is mocked, so they validate that `searchkit`, `@searchkit/api` and
 `@searchkit/instantsearch-client` work together. They run on every pull request in GitHub Actions
 (`functional-tests` job in `.github/workflows/test.yml`).
@@ -69,14 +71,15 @@ Requirements: Docker, plus a one-off `npx playwright install chromium` from `e2e
 
 ```bash
 pnpm build          # the example uses the built workspace packages
-pnpm e2e:up         # starts Elasticsearch (docker-compose.e2e.yml) and seeds the `products` index
+pnpm e2e:up         # starts Elasticsearch (docker-compose.e2e.yml) and seeds the indices
 pnpm test:e2e       # builds + starts the example on :3000 and runs the Playwright tests
 pnpm e2e:down       # stops and removes Elasticsearch
 ````
 
 - **Port 9200 already in use?** Use another port for both the container and the tests:
   `export E2E_ES_PORT=9290 ES_HOST=http://localhost:9290`, then run the commands above.
-- `e2e/seed.mjs` **deletes and recreates the `products` index** on `ES_HOST`; only point it at a throwaway cluster.
+- `e2e/seed.mjs` **deletes and recreates the `products` and `marketplace` indices** on `ES_HOST`; only point it at
+  a throwaway cluster.
 - Re-run a single spec with `pnpm test:e2e tests/facets.spec.ts`; use `--ui` to debug. After a failure, open the
   report with `npx playwright show-report` (in `e2e/`). CI uploads the report and traces as an artifact on failure.
 - The example reads `ES_HOST`, `ES_API_KEY` or `ES_USERNAME`/`ES_PASSWORD` from the environment and falls back to the
