@@ -1,0 +1,302 @@
+{
+  "mappings": {
+    "properties": {
+      "name": {
+        "type": "text"
+      },
+      "brand": {
+        "type": "keyword"
+      },
+      "marketplace": {
+        "type": "nested",
+        "properties": {
+          "supplier": {
+            "type": "text",
+            "fields": {
+              "keyword": {
+                "type": "keyword"
+              }
+            }
+          },
+          "price": {
+            "type": "integer"
+          },
+          "market": {
+            "type": "text",
+            "fields": {
+              "keyword": {
+                "type": "keyword"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "docs": [
+    {
+      "_id": "airpods-pro",
+      "name": "AirPods Pro",
+      "brand": "Apple",
+      "marketplace": [
+        {
+          "supplier": "Apple",
+          "price": 249,
+          "market": "Worldwide"
+        },
+        {
+          "supplier": "Amazon",
+          "price": 229,
+          "market": "Worldwide"
+        },
+        {
+          "supplier": "Currys",
+          "price": 239,
+          "market": "GB"
+        },
+        {
+          "supplier": "Best Buy",
+          "price": 199,
+          "market": "US"
+        }
+      ]
+    },
+    {
+      "_id": "iphone-15",
+      "name": "iPhone 15",
+      "brand": "Apple",
+      "marketplace": [
+        {
+          "supplier": "Apple",
+          "price": 799,
+          "market": "Worldwide"
+        },
+        {
+          "supplier": "Currys",
+          "price": 789,
+          "market": "GB"
+        },
+        {
+          "supplier": "John Lewis",
+          "price": 799,
+          "market": "GB"
+        },
+        {
+          "supplier": "Best Buy",
+          "price": 779,
+          "market": "US"
+        }
+      ]
+    },
+    {
+      "_id": "macbook-air",
+      "name": "MacBook Air",
+      "brand": "Apple",
+      "marketplace": [
+        {
+          "supplier": "Apple",
+          "price": 1099,
+          "market": "Worldwide"
+        },
+        {
+          "supplier": "Amazon",
+          "price": 1049,
+          "market": "Worldwide"
+        },
+        {
+          "supplier": "MediaMarkt",
+          "price": 1079,
+          "market": "DE"
+        }
+      ]
+    },
+    {
+      "_id": "ipad-mini",
+      "name": "iPad mini",
+      "brand": "Apple",
+      "marketplace": [
+        {
+          "supplier": "Apple",
+          "price": 499,
+          "market": "Worldwide"
+        },
+        {
+          "supplier": "Amazon",
+          "price": 459,
+          "market": "Worldwide"
+        }
+      ]
+    },
+    {
+      "_id": "galaxy-s24",
+      "name": "Galaxy S24",
+      "brand": "Samsung",
+      "marketplace": [
+        {
+          "supplier": "Amazon",
+          "price": 749,
+          "market": "Worldwide"
+        },
+        {
+          "supplier": "Currys",
+          "price": 769,
+          "market": "GB"
+        },
+        {
+          "supplier": "Best Buy",
+          "price": 699,
+          "market": "US"
+        },
+        {
+          "supplier": "MediaMarkt",
+          "price": 729,
+          "market": "DE"
+        }
+      ]
+    },
+    {
+      "_id": "galaxy-buds",
+      "name": "Galaxy Buds",
+      "brand": "Samsung",
+      "marketplace": [
+        {
+          "supplier": "Amazon",
+          "price": 89,
+          "market": "Worldwide"
+        },
+        {
+          "supplier": "Dixons",
+          "price": 99,
+          "market": "GB"
+        }
+      ]
+    },
+    {
+      "_id": "wh-1000xm5",
+      "name": "WH-1000XM5 Headphones",
+      "brand": "Sony",
+      "marketplace": [
+        {
+          "supplier": "Amazon",
+          "price": 329,
+          "market": "Worldwide"
+        },
+        {
+          "supplier": "John Lewis",
+          "price": 349,
+          "market": "GB"
+        },
+        {
+          "supplier": "Best Buy",
+          "price": 299,
+          "market": "US"
+        },
+        {
+          "supplier": "MediaMarkt",
+          "price": 339,
+          "market": "DE"
+        }
+      ]
+    },
+    {
+      "_id": "playstation-5",
+      "name": "PlayStation 5",
+      "brand": "Sony",
+      "marketplace": [
+        {
+          "supplier": "Currys",
+          "price": 479,
+          "market": "GB"
+        },
+        {
+          "supplier": "Best Buy",
+          "price": 499,
+          "market": "US"
+        },
+        {
+          "supplier": "MediaMarkt",
+          "price": 449,
+          "market": "DE"
+        }
+      ]
+    },
+    {
+      "_id": "switch-oled",
+      "name": "Nintendo Switch OLED",
+      "brand": "Nintendo",
+      "marketplace": [
+        {
+          "supplier": "Amazon",
+          "price": 309,
+          "market": "Worldwide"
+        },
+        {
+          "supplier": "Currys",
+          "price": 319,
+          "market": "GB"
+        },
+        {
+          "supplier": "John Lewis",
+          "price": 319,
+          "market": "GB"
+        },
+        {
+          "supplier": "Best Buy",
+          "price": 349,
+          "market": "US"
+        }
+      ]
+    },
+    {
+      "_id": "quietcomfort-earbuds",
+      "name": "QuietComfort Earbuds",
+      "brand": "Bose",
+      "marketplace": [
+        {
+          "supplier": "Amazon",
+          "price": 199,
+          "market": "Worldwide"
+        },
+        {
+          "supplier": "Best Buy",
+          "price": 179,
+          "market": "US"
+        }
+      ]
+    },
+    {
+      "_id": "pixel-8",
+      "name": "Pixel 8",
+      "brand": "Google",
+      "marketplace": [
+        {
+          "supplier": "Amazon",
+          "price": 599,
+          "market": "Worldwide"
+        },
+        {
+          "supplier": "Currys",
+          "price": 649,
+          "market": "GB"
+        }
+      ]
+    },
+    {
+      "_id": "pixel-buds",
+      "name": "Pixel Buds",
+      "brand": "Google",
+      "marketplace": [
+        {
+          "supplier": "Amazon",
+          "price": 129,
+          "market": "Worldwide"
+        },
+        {
+          "supplier": "Dixons",
+          "price": 99,
+          "market": "GB"
+        }
+      ]
+    }
+  ]
+}
