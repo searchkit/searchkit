@@ -35,9 +35,17 @@ describe('nested facetQuery', () => {
             "user.": {
               "aggs": {
                 "user.first": {
+                  "aggs": {
+                    "parent_doc_count": {
+                      "reverse_nested": {},
+                    },
+                  },
                   "terms": {
                     "field": "user.first.keyword",
                     "include": "(.* )?[hH][aA][rR].*",
+                    "order": {
+                      "parent_doc_count": "desc",
+                    },
                     "size": 10,
                   },
                 },
