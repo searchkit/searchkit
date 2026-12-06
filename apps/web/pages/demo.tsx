@@ -22,7 +22,7 @@ import Head from 'next/head'
 
 import Client from '@searchkit/instantsearch-client'
 import Searchkit from 'searchkit'
-import { config } from './api/config'
+import { config } from '../lib/movies-config'
 import { GetServerSideProps } from 'next'
 import { createInstantSearchRouterNext } from 'react-instantsearch-router-nextjs'
 import singletonRouter from 'next/router'
