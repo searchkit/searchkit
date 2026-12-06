@@ -1,18 +1,13 @@
 import Client from '@searchkit/api'
 
-// Worker bindings are globals in the service-worker format.
-// Set the key with `wrangler secret put ES_API_KEY`; optionally set ES_HOST under [vars] in wrangler.toml.
-declare const ES_API_KEY: string | undefined
-declare const ES_HOST: string | undefined
-
 const client = Client({
   connection: {
-    host: (typeof ES_HOST !== 'undefined' && ES_HOST) || 'https://132-145-25-191.sslip.io',
+    host: 'https://132-145-25-191.sslip.io',
     // if you're using Elastic cloud
     // cloud_id: "<cloud-id-found-on-deployment-page>",
     // if you are authenticating with api key
     // https://www.searchkit.co/docs/guides/setup-elasticsearch#connecting-with-api-key
-    apiKey: typeof ES_API_KEY !== 'undefined' ? ES_API_KEY : undefined
+    apiKey: 'Qmsxd1RhSUJXREpoNlVfZE1VUlo6Q2VqajlZQTNxN3JjdFFSX1VvX29Ydw=='
     // if you are authenticating with username/password
     // https://www.searchkit.co/docs/guides/setup-elasticsearch#connecting-with-usernamepassword
     //auth: {

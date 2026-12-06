@@ -67,11 +67,10 @@ import Searchkit from "searchkit"
 
 const config = {
   connection: {
-    host: import.meta.env.VITE_ES_HOST || 'https://132-145-25-191.sslip.io',
+    host: 'https://132-145-25-191.sslip.io',
     // if you are authenticating with api key
     // https://www.searchkit.co/docs/guides/setup-elasticsearch#connecting-with-api-key
-    // the key is visible to anyone using the page: only use a read-only key scoped to the demo indices
-    apiKey: import.meta.env.VITE_ES_API_KEY
+    apiKey: 'Qmsxd1RhSUJXREpoNlVfZE1VUlo6Q2VqajlZQTNxN3JjdFFSX1VvX29Ydw=='
     // if you are authenticating with username/password
     // https://www.searchkit.co/docs/guides/setup-elasticsearch#connecting-with-usernamepassword
     //auth: {

@@ -12,7 +12,7 @@ This uses ESM modules and is compatible with Node.js 14+.
 npm install
 ```
 
-2. Update the Searchkit configuration in `index.js` with the `connection` and `search_settings` for your search experience. The connection reads `ES_HOST` (defaults to the Searchkit demo Elasticsearch) and `ES_API_KEY` (a read-only API key) from the environment, for example `ES_API_KEY=<your-key> npm start`.
+2. Update the Searchkit configuration in `index.js` with the `connection` and `search_settings` for your search experience.
 
 3. Start server. This will start the server on port 3001.
 

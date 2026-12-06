@@ -2,10 +2,29 @@ import { useEffect, useState } from 'react'
 import { InstantSearch, SearchBox, Hits, Highlight, RefinementList, Pagination, Stats, RangeInput, CurrentRefinements, HierarchicalMenu, useRange } from 'react-instantsearch';
 import Client from '@searchkit/instantsearch-client'
 import Head from 'next/head'
+import Searchkit from "searchkit"
+import { demoBrowserConnection } from "../lib/demo-es"
 import GeoMap from '../components/GeoMap'
 
-// Search settings and the Elasticsearch connection live in the /api/camping-search route.
-const searchClient = Client({ url: '/api/camping-search' })
+const searchkitClient = new Searchkit({
+  connection: demoBrowserConnection,
+  search_settings: {
+    highlight_attributes: ['name'],
+    search_attributes: ['name'],
+    result_attributes: ['name'],
+    facet_attributes: [
+      { field: 'price', attribute: 'price', type: 'numeric', nestedPath: 'availabilities' },
+      { field: 'region.keyword', attribute: 'region', type: 'string'},
+      { field: 'categories_lvl1.keyword', attribute: 'categories_lvl1', type: 'string'},
+      { field: 'categories_lvl2.keyword', attribute: 'categories_lvl2', type: 'string'},
+    ],
+    filter_attributes: [
+      { field: 'start', attribute: 'availabilities.start', type: 'date', nestedPath: 'availabilities' },
+      { field: 'end', attribute: 'availabilities.end', type: 'date', nestedPath: 'availabilities' }
+    ],
+    geo_attribute: 'location',
+  }
+})
 
 const defaultAvailabilityDates = ['2023-06-30', '2024-03-01']
 const AvailabilityDates = () => {
@@ -41,6 +60,8 @@ const AvailabilityDates = () => {
     </div>
   )
 }
+
+const searchClient = Client(searchkitClient);
 
 const hitView = (props) => {
   const availabilities = props.hit.inner_hits?.availabilities || { hits: { hits: [] }}
