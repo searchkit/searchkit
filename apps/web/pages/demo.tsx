@@ -21,8 +21,6 @@ import { renderToString } from 'react-dom/server'
 import Head from 'next/head'
 
 import Client from '@searchkit/instantsearch-client'
-import Searchkit from 'searchkit'
-import { config } from './api/config'
 import { GetServerSideProps } from 'next'
 import { createInstantSearchRouterNext } from 'react-instantsearch-router-nextjs'
 import singletonRouter from 'next/router'
@@ -63,12 +61,16 @@ const CustomHits = (props: HitsProps<any>) => {
 type WebProps = {
   serverState?: InstantSearchServerState
   url?: string
+  serverUrl?: string
 }
 
-const searchkitClient = new Searchkit(config)
-const searchClient = Client(searchkitClient)
+export default function Web({ serverState, url, serverUrl }: WebProps) {
+  // Searches go through the /api/search route, which keeps the Elasticsearch connection server-side.
+  // The server-side render needs an absolute URL; the browser uses a same-origin path.
+  const searchClient = Client({
+    url: (typeof window === 'undefined' ? serverUrl : '') + '/api/search'
+  })
 
-export default function Web({ serverState, url }: WebProps) {
   return (
     <InstantSearchSSRProvider {...serverState}>
       <div className="ais-InstantSearch bg-gray-100 h-screen p-4">
@@ -141,12 +143,14 @@ function FallbackComponent({ attribute }: { attribute: string }) {
 export const getServerSideProps: GetServerSideProps<WebProps> = async function getServerSideProps({
   req
 }) {
-  const protocol = req.headers.referer?.split('://')[0] || 'https'
+  const forwardedProto = (req.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0]
+  const protocol = forwardedProto || req.headers.referer?.split('://')[0] || 'http'
+  const serverUrl = `${protocol}://${req.headers.host}`
   const url = `${protocol}://${req.headers.host}${req.url}`
   // JSON round-trip drops `undefined` values (e.g. clickAnalytics), which Next.js cannot serialize.
   const serverState = JSON.parse(
     JSON.stringify(
-      await getServerState(<Web url={url} />, {
+      await getServerState(<Web url={url} serverUrl={serverUrl} />, {
         renderToString
       })
     )
@@ -155,7 +159,8 @@ export const getServerSideProps: GetServerSideProps<WebProps> = async function g
   return {
     props: {
       serverState,
-      url
+      url,
+      serverUrl
     }
   }
 }

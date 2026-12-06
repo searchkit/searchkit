@@ -57,8 +57,10 @@ type WebProps = {
 }
 
 export default function Web({ serverState, url, serverUrl }: WebProps) {
+  // The server-side render needs an absolute URL; the browser uses a same-origin path
+  // (an absolute http:// URL would be blocked as mixed content on the https site).
   const searchClient = Client({
-    url: serverUrl + '/api/product-search'
+    url: (typeof window === 'undefined' ? serverUrl : '') + '/api/product-search'
   })
 
   return (
@@ -122,7 +124,8 @@ export default function Web({ serverState, url, serverUrl }: WebProps) {
 export const getServerSideProps: GetServerSideProps<WebProps> = async function getServerSideProps({
   req
 }) {
-  const protocol = req.headers.referer?.split('://')[0] || 'http'
+  const forwardedProto = (req.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0]
+  const protocol = forwardedProto || req.headers.referer?.split('://')[0] || 'http'
   const serverUrl = `${protocol}://${req.headers.host}`
   const url = `${protocol}://${req.headers.host}${req.url}`
   // JSON round-trip drops `undefined` values (e.g. clickAnalytics), which Next.js cannot serialize.

@@ -21,7 +21,7 @@ import {
 } from "@algolia/autocomplete-js";
 
 const autocompleteClient = client({
-  url: "https://ises-cfw.searchkit.workers.dev"
+  url: "/api/search" // your Searchkit API endpoint, see Proxy Elasticsearch
 });
 
 // needed for the autocomplete client to work
@@ -94,7 +94,7 @@ import {
 } from "@algolia/autocomplete-js";
 
 const autocompleteClient = client({
-  url: "https://ises-cfw.searchkit.workers.dev"
+  url: "/api/search" // your Searchkit API endpoint, see Proxy Elasticsearch
 });
 
 // needed for the autocomplete client to work

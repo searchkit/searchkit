@@ -6,12 +6,12 @@ const app = express()
 
 const config: SearchkitConfig = {
   connection: {
-    host: 'https://commerce-demo.es.us-east4.gcp.elastic-cloud.com:9243',
+    host: process.env.ES_HOST || 'https://132-145-25-191.sslip.io',
     // if you're using Elastic cloud
     // cloud_id: "<cloud-id-found-on-deployment-page>",
     // if you are authenticating with api key
     // https://www.searchkit.co/docs/guides/setup-elasticsearch#connecting-with-api-key
-    apiKey: 'a2Rha1VJTUJMcGU4ajA3Tm9fZ0Y6MjAzX2pLbURTXy1hNm9SUGZGRlhJdw=='
+    apiKey: process.env.ES_API_KEY
     // if you are authenticating with username/password
     // https://www.searchkit.co/docs/guides/setup-elasticsearch#connecting-with-usernamepassword
     //auth: {

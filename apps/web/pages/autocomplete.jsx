@@ -58,8 +58,9 @@ function Autocomplete(props) {
   return <div ref={containerRef} />
 }
 
+// Both clients use the site's /api/search route (imdb_movies), which holds the Elasticsearch connection.
 const autocompleteClient = client({
-  url: 'https://ises-cfw.searchkit.workers.dev'
+  url: '/api/search'
 })
 
 // needed for the autocomplete client to work
@@ -71,7 +72,7 @@ autocompleteClient.transporter = {
 }
 
 const searchClient = client({
-  url: 'https://ises-cfw.searchkit.workers.dev'
+  url: '/api/search'
 })
 
 function createCategoriesPlugin({ autocompleteClient, setInstantSearchUiState }) {

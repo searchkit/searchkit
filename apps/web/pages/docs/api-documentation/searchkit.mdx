@@ -47,10 +47,10 @@ import Searchkit, { SearchkitConfig } from "searchkit"
 
 const searchkitClient = new Searchkit({
   connection: {
-    host: "https://commerce-demo.es.us-east4.gcp.elastic-cloud.com:9243",
+    host: "https://your-elasticsearch-host:9200",
     // cloud_id: "my-cloud-id" if using Elastic Cloud
 
-    apiKey: "a2Rha1VJTUJMcGU4ajA3Tm9fZ0Y6MjAzX2pLbURTXy1hNm9SUGZGRlhJdw==", // optional apiKey
+    apiKey: "<read-only-api-key>", // optional apiKey
     headers: { // optional headers sent to Elasticsearch or elasticsearch proxy
       "my-custom-header": "my-custom-value"
     },
@@ -94,9 +94,9 @@ import Client from "@searchkit/api";
 // SearchkitConfig is the configuration object that is used to configure the client
 const client = Client({
   connection: {
-    host: "https://commerce-demo.es.us-east4.gcp.elastic-cloud.com:9243",
+    host: "https://your-elasticsearch-host:9200",
     // cloud_id: "my-cloud-id" // if using Elastic Cloud
-    apiKey: "a2Rha1VJTUJMcGU4ajA3Tm9fZ0Y6MjAzX2pLbURTXy1hNm9SUGZGRlhJdw==", // optional apiKey
+    apiKey: "<read-only-api-key>", // optional apiKey
     headers: { // optional headers sent to Elasticsearch. Useful for basic auth
       "Authorization", 'Basic ' + Buffer.from(username + ":" + password).toString('base64'),
       "my-custom-header": "my-custom-value"

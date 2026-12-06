@@ -1,12 +1,10 @@
 import Client from '@searchkit/api'
 import { NextApiRequest, NextApiResponse } from 'next'
+import { esConnection } from '../../lib/es-connection'
 
 const apiClient = Client(
   {
-    connection: {
-      host: 'https://commerce-demo.es.us-east4.gcp.elastic-cloud.com:9243',
-      apiKey: 'eGV0UTk0UUJfaGpmdGNGZzk3U286MVNkRFZRbWpTcG1tQTdRX2g0MVpPZw=='
-    },
+    connection: esConnection,
     search_settings: {
       highlight_attributes: ['name', 'designerName'],
       search_attributes: [

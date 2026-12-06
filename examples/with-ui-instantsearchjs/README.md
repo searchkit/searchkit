@@ -25,3 +25,7 @@ const searchClient = SearchkitInstantSearchClient({
   url: "http://localhost:3001/api/search"
 })
 ```
+
+## Elasticsearch connection
+
+The example connects to Elasticsearch straight from the browser. Set `VITE_ES_HOST` (defaults to the Searchkit demo Elasticsearch) and `VITE_ES_API_KEY` in a `.env.local` file. The key is visible to anyone using the page, so only use a read-only API key scoped to your search indices, or put a proxy in front of Elasticsearch (see the express examples).

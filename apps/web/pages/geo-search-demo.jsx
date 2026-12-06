@@ -1,23 +1,10 @@
 import { InstantSearch, Hits, RefinementList } from 'react-instantsearch';
 import Client from '@searchkit/instantsearch-client'
-import Searchkit from "searchkit"
 import Head from "next/head"
 import GeoMap from '../components/GeoMap'
 
-const searchkitClient = new Searchkit({
-  connection: {
-    host: 'https://commerce-demo.es.us-east4.gcp.elastic-cloud.com:9243',
-    apiKey: 'a2Rha1VJTUJMcGU4ajA3Tm9fZ0Y6MjAzX2pLbURTXy1hNm9SUGZGRlhJdw=='
-  },
-  search_settings: {
-    result_attributes: ["title", "description"],
-    search_attributes: [],
-    facet_attributes: [{ attribute: "states", field: "states.keyword", type: "string"}],
-    geo_attribute: "location",
-  }
-})
-
-const searchClient = Client(searchkitClient);
+// Search settings and the Elasticsearch connection live in the /api/geo-search route.
+const searchClient = Client({ url: '/api/geo-search' });
 
 const apiKey = 'AIzaSyAPSJE7wwwvLb4BkLPx3d5xPMof1wo4xrM';
 const endpoint = 'https://maps.googleapis.com/maps/api/js?v=weekly';
