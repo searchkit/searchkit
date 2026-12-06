@@ -1,14 +1,12 @@
 import { InstantSearch, Hits, RefinementList } from 'react-instantsearch';
 import Client from '@searchkit/instantsearch-client'
 import Searchkit from "searchkit"
+import { demoBrowserConnection } from "../lib/demo-es"
 import Head from "next/head"
 import GeoMap from '../components/GeoMap'
 
 const searchkitClient = new Searchkit({
-  connection: {
-    host: 'https://commerce-demo.es.us-east4.gcp.elastic-cloud.com:9243',
-    apiKey: 'a2Rha1VJTUJMcGU4ajA3Tm9fZ0Y6MjAzX2pLbURTXy1hNm9SUGZGRlhJdw=='
-  },
+  connection: demoBrowserConnection,
   search_settings: {
     result_attributes: ["title", "description"],
     search_attributes: [],

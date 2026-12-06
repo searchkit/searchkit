@@ -4,10 +4,11 @@ import API from '@searchkit/api'
 const apiClient = API(
   {
     connection: {
-      host: 'https://commerce-demo.es.us-east4.gcp.elastic-cloud.com:9243',
+      // needs your own cluster with the semantic index (see notebooks/semantic-search.ipynb)
+      host: process.env.ES_HOST || 'http://localhost:9200',
       // if you are authenticating with api key
       // https://www.searchkit.co/docs/guides/setup-elasticsearch#connecting-with-api-key
-      apiKey: 'a2Rha1VJTUJMcGU4ajA3Tm9fZ0Y6MjAzX2pLbURTXy1hNm9SUGZGRlhJdw=='
+      apiKey: process.env.ES_API_KEY
       // if you are authenticating with username/password
       // https://www.searchkit.co/docs/guides/setup-elasticsearch#connecting-with-usernamepassword
       //auth: {

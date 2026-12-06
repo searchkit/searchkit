@@ -1,7 +1,7 @@
 // The connection can be overridden with environment variables (used by the e2e tests
 // to point at a local Elasticsearch). Without them the public demo cluster is used.
-const DEMO_HOST = 'https://commerce-demo.es.us-east4.gcp.elastic-cloud.com:9243'
-const DEMO_API_KEY = 'a2Rha1VJTUJMcGU4ajA3Tm9fZ0Y6MjAzX2pLbURTXy1hNm9SUGZGRlhJdw=='
+const DEMO_HOST = 'https://132-145-25-191.sslip.io'
+const DEMO_API_KEY = 'Qmsxd1RhSUJXREpoNlVfZE1VUlo6Q2VqajlZQTNxN3JjdFFSX1VvX29Ydw=='
 
 const host = process.env.ES_HOST || DEMO_HOST
 
