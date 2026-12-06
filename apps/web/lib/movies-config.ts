@@ -1,4 +1,6 @@
-import { demoBrowserConnection } from '../../lib/demo-es'
+// Searchkit config for the /demo page (runs in the browser with the public demo key).
+// Keep it outside pages/: Next.js treats every file there as a route and reads a `config` export as route config.
+import { demoBrowserConnection } from './demo-es'
 import { SearchkitConfig } from '@searchkit/api'
 
 export const config: SearchkitConfig = {
