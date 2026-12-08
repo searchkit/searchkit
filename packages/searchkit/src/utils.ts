@@ -39,6 +39,19 @@ export const isNestedFacet = (facet: FacetAttribute): boolean => {
   return typeof facet !== 'string' && !!facet.nestedPath
 }
 
+/**
+ * Inside a nested aggregation a terms bucket's `doc_count` counts nested objects: a product
+ * with two offers in one market would count twice. Nested facets add a `reverse_nested`
+ * sub-aggregation with this name, which counts the documents that hold them instead.
+ */
+export const NESTED_PARENT_COUNT = 'parent_doc_count'
+
+/** The number of documents in a terms bucket: its parent documents for a nested facet. */
+export const getBucketCount = (bucket: {
+  doc_count: number
+  [NESTED_PARENT_COUNT]?: { doc_count: number }
+}): number => bucket[NESTED_PARENT_COUNT]?.doc_count ?? bucket.doc_count
+
 export const getFacetField = (
   facet_attributes: FacetAttribute[],
   attribute: FacetAttribute
