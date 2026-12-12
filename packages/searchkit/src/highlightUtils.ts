@@ -2,6 +2,8 @@ import { getSnippetFieldLength } from './transformRequest'
 import type { ElasticsearchHit, SearchSettingsConfig } from './types'
 
 export function highlightTerm(value: string, query: string): string {
+  // An empty pattern matches at every position and would wrap each gap in <em></em>.
+  if (!query) return value
   const regex = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi')
   return value.replace(regex, (match) => `<em>${match}</em>`)
 }
