@@ -1,5 +1,11 @@
 # searchkit
 
+## 4.19.2
+
+### Patch Changes
+
+- [#1484](https://github.com/searchkit/searchkit/pull/1484) [`97bd45e`](https://github.com/searchkit/searchkit/commit/97bd45ee69046bbc65cc3b16249402a0947bd5fd) Thanks [@ofri-peretz](https://github.com/ofri-peretz)! - Facet search no longer wraps every character in highlight tags when the facet query is empty.
+
 ## 4.19.1
 
 ### Patch Changes
