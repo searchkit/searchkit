@@ -260,6 +260,18 @@ describe('filter functions', () => {
     ).toThrowErrorMatchingInlineSnapshot(
       `"Attribute "secret" is not defined as an attribute in the facet or filter search settings"`
     )
+
+    // Known attributes on both sides of a range with a quoted bound are still mapped.
+    const quotedBound = `genre:["a]b" TO "z"] AND author:"Stephen King"`
+    expect(transformBaseFilters(getRequest(quotedBound), config)).toMatchInlineSnapshot(`
+      [
+        {
+          "query_string": {
+            "query": "genre.keyword:["a]b" TO "z"] AND author.keyword:"Stephen King"",
+          },
+        },
+      ]
+    `)
   })
 
   it('should throw when field is a nested field', () => {
