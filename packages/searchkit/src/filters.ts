@@ -362,12 +362,17 @@ const findQuotedValuesAndRanges = (queryString: string): Array<[number, number]>
     if (char === '/') return undefined
     if (char !== '"' && char !== '[' && char !== '{') continue
 
-    const rest = queryString.slice(start + 1)
-    const length = char === '"' ? rest.indexOf('"') : rest.search(/[\]}]/)
-    if (length === -1) return undefined
-    if (char !== '"' && rest.slice(0, length).includes('"')) return undefined
+    let end = start + 1
+    if (char === '"') {
+      end = queryString.indexOf('"', end)
+      if (end === -1) return undefined
+    } else {
+      while (queryString[end] !== ']' && queryString[end] !== '}') {
+        if (end === queryString.length || queryString[end] === '"') return undefined
+        end++
+      }
+    }
 
-    const end = start + 1 + length
     parts.push([start, end])
     start = end
   }
@@ -382,8 +387,11 @@ export const transformQueryString = (
   const regex = /([\w\.\-]+)\:/gi
   const quotedValuesAndRanges = findQuotedValuesAndRanges(queryString) ?? []
   const filterMap = getFacetFilterMap(facets, filters)
+  let part = 0
   return queryString.replace(regex, (match: string, name: string, offset: number) => {
-    if (quotedValuesAndRanges.some(([start, end]) => offset > start && offset < end)) {
+    // matches come in order, so skip the parts that end before this one
+    while (part < quotedValuesAndRanges.length && quotedValuesAndRanges[part][1] < offset) part++
+    if (part < quotedValuesAndRanges.length && offset > quotedValuesAndRanges[part][0]) {
       return match
     }
 
