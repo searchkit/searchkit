@@ -347,21 +347,51 @@ export const ensureUniqueInnerHitsNames = (filters: ElasticsearchQuery[]) => {
   return filters
 }
 
+// Elasticsearch reads quoted values ("Star Wars: A New Hope") and ranges
+// ([2015-01-01T10:00:00 TO *]) as plain text, so a ":" inside them is not an attribute.
+// Returns the start and end index of each one. Returns undefined when the query has
+// syntax that this simple scan can't follow the same way as Elasticsearch: escapes,
+// regular expressions (/.../), a quote inside a range, or a quote or range that is not
+// closed. Then every name followed by ":" is checked as an attribute.
+const findQuotedValuesAndRanges = (queryString: string): Array<[number, number]> | undefined => {
+  if (queryString.includes('\\')) return undefined
+
+  const parts: Array<[number, number]> = []
+  for (let start = 0; start < queryString.length; start++) {
+    const char = queryString[start]
+    if (char === '/') return undefined
+    if (char !== '"' && char !== '[' && char !== '{') continue
+
+    const rest = queryString.slice(start + 1)
+    const length = char === '"' ? rest.indexOf('"') : rest.search(/[\]}]/)
+    if (length === -1) return undefined
+    if (char !== '"' && rest.slice(0, length).includes('"')) return undefined
+
+    const end = start + 1 + length
+    parts.push([start, end])
+    start = end
+  }
+  return parts
+}
+
 export const transformQueryString = (
   facets: FacetAttribute[] = [],
   filters: FilterAttribute[] = [],
   queryString: string
 ) => {
-  // An attribute is a name followed by ":". It can't start with "-", which is the NOT
-  // operator (-author:John). Quoted values ("Star Wars: A New Hope"), ranges
-  // ([2015-01-01T10:00:00 TO *]) and escaped characters are matched too, but only so they
-  // are kept as they are: a ":" inside a value is not an attribute.
-  const regex = /"(?:[^"\\]|\\.)*"|[\[{][^\]}]*[\]}]|\\.|([\w.][\w.\-]*):/g
+  const regex = /([\w\.\-]+)\:/gi
+  const quotedValuesAndRanges = findQuotedValuesAndRanges(queryString) ?? []
   const filterMap = getFacetFilterMap(facets, filters)
-  return queryString.replace(regex, (match: string, word?: string) => {
-    if (word === undefined) {
+  return queryString.replace(regex, (match: string, name: string, offset: number) => {
+    if (quotedValuesAndRanges.some(([start, end]) => offset > start && offset < end)) {
       return match
     }
+
+    // A "-" at the start of a word (at the start, after a space or after "(") is the NOT
+    // operator (-author:John), not part of the name.
+    const atWordStart = offset === 0 || /[ \t\n\r\u3000(]/.test(queryString[offset - 1])
+    const not = atWordStart ? name.match(/^-*/)![0] : ''
+    const word = name.slice(not.length)
 
     if (!filterMap[word]) {
       throw new Error(
@@ -375,7 +405,7 @@ export const transformQueryString = (
       )
     }
 
-    return filterMap[word].field + ':'
+    return not + filterMap[word].field + ':'
   })
 }
 

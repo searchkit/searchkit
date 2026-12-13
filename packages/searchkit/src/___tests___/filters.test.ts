@@ -243,6 +243,25 @@ describe('filter functions', () => {
     )
   })
 
+  it('still checks every attribute when a quote or range is not plain', () => {
+    // Elasticsearch reads `secret:x` in both filters as a filter on the field "secret".
+    // Here the range ends at the second "]": the first one is inside the quoted bound "]".
+    const quoteInRange = `date:["]" TO "z"] OR secret:x OR genre:""`
+    expect(() =>
+      transformBaseFilters(getRequest(quoteInRange), config)
+    ).toThrowErrorMatchingInlineSnapshot(
+      `"Attribute "secret" is not defined as an attribute in the facet or filter search settings"`
+    )
+
+    // Here "{" and "}" are characters of two regular expressions, not a range.
+    const bracesInRegex = `genre:/{/ OR secret:x OR genre:/}/`
+    expect(() =>
+      transformBaseFilters(getRequest(bracesInRegex), config)
+    ).toThrowErrorMatchingInlineSnapshot(
+      `"Attribute "secret" is not defined as an attribute in the facet or filter search settings"`
+    )
+  })
+
   it('should throw when field is a nested field', () => {
     const isFilter = `nestedField:"Stephen King"`
     expect(() =>
