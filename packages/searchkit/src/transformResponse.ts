@@ -1,7 +1,7 @@
 import { FacetStringResponse, SearchSettingsConfig } from './types'
 import { getHighlightFields, highlightTerm } from './highlightUtils'
 import { AlgoliaMultipleQueriesQuery, ElasticsearchResponseBody } from './types'
-import { getFacetFieldConfig, getFacetFieldType } from './utils'
+import { getBucketCount, getFacetFieldConfig, getFacetFieldType } from './utils'
 import { QueryRuleActions } from './queryRules'
 import type {
   AggregationsStatsAggregate,
@@ -80,7 +80,7 @@ const TermFacetResponse = (aggregation: AggregationsStringTermsAggregate) => {
   return (aggregation.buckets as AggregationsStringTermsBucket[]).reduce<FacetStringResponse>(
     (sum, bucket) => ({
       ...sum,
-      [bucket.key]: bucket.doc_count
+      [bucket.key]: getBucketCount(bucket)
     }),
     {}
   )
@@ -280,7 +280,7 @@ export const transformFacetValuesResponse = (
       )
         .replace(/<\em>/g, preTag)
         .replace(/<\/\em>/g, postTag),
-      count: entry.doc_count
+      count: getBucketCount(entry)
     })),
     exhaustiveFacetsCount: true,
     processingTimeMS: response.took
