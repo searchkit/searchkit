@@ -6,7 +6,7 @@
   "license": "MIT",
   "dependencies": {
     "eslint": "^9.39.0",
-    "eslint-config-next": "^16.4.6",
+    "eslint-config-next": "^16.5.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-turbo": "2.11.11"
   },
