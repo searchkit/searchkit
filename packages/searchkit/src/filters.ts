@@ -352,9 +352,17 @@ export const transformQueryString = (
   filters: FilterAttribute[] = [],
   queryString: string
 ) => {
-  const regex = /([\w\.\-]+)\:/gi
+  // An attribute is a name followed by ":". It can't start with "-", which is the NOT
+  // operator (-author:John). Quoted values ("Star Wars: A New Hope"), ranges
+  // ([2015-01-01T10:00:00 TO *]) and escaped characters are matched too, but only so they
+  // are kept as they are: a ":" inside a value is not an attribute.
+  const regex = /"(?:[^"\\]|\\.)*"|[\[{][^\]}]*[\]}]|\\.|([\w.][\w.\-]*):/g
   const filterMap = getFacetFilterMap(facets, filters)
-  return queryString.replace(regex, (match: string, word: string) => {
+  return queryString.replace(regex, (match: string, word?: string) => {
+    if (word === undefined) {
+      return match
+    }
+
     if (!filterMap[word]) {
       throw new Error(
         `Attribute "${word}" is not defined as an attribute in the facet or filter search settings`

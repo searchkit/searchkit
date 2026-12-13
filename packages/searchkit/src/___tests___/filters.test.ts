@@ -197,6 +197,43 @@ describe('filter functions', () => {
     `)
   })
 
+  it('does not read a colon inside a quoted value or a range as an attribute', () => {
+    const isFilter = `genre:"Star Wars: A New Hope" OR genre:"author: unknown"`
+    expect(transformBaseFilters(getRequest(isFilter), config)).toMatchInlineSnapshot(`
+      [
+        {
+          "query_string": {
+            "query": "genre.keyword:"Star Wars: A New Hope" OR genre.keyword:"author: unknown"",
+          },
+        },
+      ]
+    `)
+
+    const rangeFilter = `date:[2015-01-01T10:00:00 TO 2015-01-01T18:00:00]`
+    expect(transformBaseFilters(getRequest(rangeFilter), config)).toMatchInlineSnapshot(`
+      [
+        {
+          "query_string": {
+            "query": "date.field:[2015-01-01T10:00:00 TO 2015-01-01T18:00:00]",
+          },
+        },
+      ]
+    `)
+  })
+
+  it('reads a leading "-" as the NOT operator, not as part of the attribute', () => {
+    const isFilter = `-author:"Stephen King" AND genre:Horror`
+    expect(transformBaseFilters(getRequest(isFilter), config)).toMatchInlineSnapshot(`
+      [
+        {
+          "query_string": {
+            "query": "-author.keyword:"Stephen King" AND genre.keyword:Horror",
+          },
+        },
+      ]
+    `)
+  })
+
   it('should throw when field not detected', () => {
     const isFilter = `unknownField:"Stephen King"`
     expect(() =>
