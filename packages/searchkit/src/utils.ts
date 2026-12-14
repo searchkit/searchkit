@@ -4,11 +4,13 @@ import { CustomFacetConfig, FacetAttribute, FacetFieldConfig, SearchRequest } fr
 // operators too. Lucene reads a backslash before any character as that literal character.
 export const createRegexQuery = (queryString: string) => {
   let query = queryString.replace(/[\-\[\]\/\{\}\(\)\*\+\?\.\\\^\$\|&#@~<>"]/g, '\\$&')
-  query = query
-    .split('')
+  query = Array.from(query)
     .map((char) => {
-      if (/[a-z]/i.test(char)) {
-        return `[${char.toLowerCase()}${char.toUpperCase()}]`
+      const lower = char.toLowerCase()
+      const upper = char.toUpperCase()
+      // Skip characters without a one-to-one case pair, e.g. "ß" upper-cases to "SS"
+      if (lower !== upper && Array.from(lower).length === 1 && Array.from(upper).length === 1) {
+        return `[${lower}${upper}]`
       }
       return char
     })
