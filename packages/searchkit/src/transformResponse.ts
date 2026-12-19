@@ -64,7 +64,8 @@ function convertLatLng(value: GeoLocation) {
     const [lat, lng] = value.split(',').map((v) => parseFloat(v))
     return { lat, lng }
   } else if (Array.isArray(value)) {
-    return { lat: value[0], lng: value[1] }
+    // Elasticsearch reads a geo_point array as [lon, lat], like GeoJSON
+    return { lat: value[1], lng: value[0] }
   } else if (typeof value === 'object') {
     if ('lat' in value && 'lon' in value) {
       return {
