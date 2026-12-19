@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react'
-import { InstantSearch, SearchBox, Hits, Highlight, RefinementList, Pagination, Stats, RangeInput, CurrentRefinements, HierarchicalMenu, useRange } from 'react-instantsearch';
+import { InstantSearch, Highlight, RefinementList, RangeInput, HierarchicalMenu, useInfiniteHits, useRange } from 'react-instantsearch';
 import Client from '@searchkit/instantsearch-client'
 import Head from 'next/head'
 import Searchkit from "searchkit"
 import { demoBrowserConnection } from "../lib/demo-es"
 import GeoMap from '../components/GeoMap'
+import { demoLayout } from '../components/demo/DemoShell'
+import {
+  DemoSearchBox,
+  DemoStats,
+  FilterGroup,
+  FiltersButton,
+  NoResults,
+  RefinementChips,
+  useFiltersPanel
+} from '../components/demo/widgets'
 
 const searchkitClient = new Searchkit({
   connection: demoBrowserConnection,
@@ -26,6 +36,10 @@ const searchkitClient = new Searchkit({
   }
 })
 
+// The availability dates are applied by AvailabilityDates, not chosen as facets, so they are
+// neither shown as chips nor cleared by "Clear all".
+const DATE_ATTRIBUTES = ['availabilities.start', 'availabilities.end']
+
 const defaultAvailabilityDates = ['2023-06-30', '2024-03-01']
 const AvailabilityDates = () => {
   const [availabilityDates, setAvailabilityDates] = useState(defaultAvailabilityDates)
@@ -45,40 +59,66 @@ const AvailabilityDates = () => {
   }, [startDate, endDate])
 
   return (
-    <div>
-      <input type="date"
-       value={startDate} onChange={(e) => {
-          setAvailabilityDates([e.target.value, endDate])
-        }}
-       ></input>
-       <input type="date"
-       value={endDate}
-       onChange={(e) => {
-          setAvailabilityDates([startDate, e.target.value])
-        }}
-       ></input>
+    <div className="sk-dates">
+      <label className="sk-date-label">
+        Arrive
+        <input type="date" className="sk-input"
+         value={startDate} onChange={(e) => {
+            setAvailabilityDates([e.target.value, endDate])
+          }}
+         />
+      </label>
+      <label className="sk-date-label">
+        Leave
+        <input type="date" className="sk-input"
+         value={endDate}
+         onChange={(e) => {
+            setAvailabilityDates([startDate, e.target.value])
+          }}
+         />
+      </label>
     </div>
   )
 }
 
 const searchClient = Client(searchkitClient);
 
-const hitView = (props) => {
-  const availabilities = props.hit.inner_hits?.availabilities || { hits: { hits: [] }}
+const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const formatDate = (value) => {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : dateFormat.format(date)
+}
+
+const Sites = ({ selectedId, onSelect }) => {
+  const { items, showMore, isLastPage } = useInfiniteHits()
+
   return (
-    <div>
-      <h2><Highlight hit={props.hit} attribute="name" /></h2>
-      <br />
-      {availabilities.hits.hits.map((availability) => {
-        return (
-          <div className="mb-3">
-            <p>dates: {availability._source.start} - {availability._source.end}</p>
-            <p>price: {availability._source.price}</p>
-          </div>
-        )
-      })
-      }
-    </div>
+    <>
+      <ol className="sk-sites">
+        {items.map((hit) => {
+          const availabilities = hit.inner_hits?.availabilities?.hits?.hits || []
+          const selected = hit.objectID === selectedId
+          return (
+            <li key={hit.objectID} className="sk-site" data-selected={selected}>
+              <button type="button" className="sk-site-button" aria-pressed={selected} onClick={() => onSelect(hit.objectID)}>
+                <span className="sk-site-name"><Highlight hit={hit} attribute="name" /></span>
+                <span className="sk-site-slots">
+                  {availabilities.map((availability) => (
+                    <span key={availability._id ?? `${availability._source.start}-${availability._source.end}`} className="sk-site-slot">
+                      <span>{formatDate(availability._source.start)} to {formatDate(availability._source.end)}</span>
+                      <strong>€{availability._source.price}</strong>
+                    </span>
+                  ))}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+      {!isLastPage && (
+        <button type="button" className="sk-button sk-more" onClick={showMore}>Show more sites</button>
+      )}
+    </>
   )
 }
 
@@ -86,42 +126,53 @@ const apiKey = 'AIzaSyAPSJE7wwwvLb4BkLPx3d5xPMof1wo4xrM';
 const endpoint = 'https://maps.googleapis.com/maps/api/js?v=weekly';
 
 export default function Web() {
+    const filters = useFiltersPanel()
+    const [selectedId, setSelectedId] = useState(null)
+
     return (
-      <div className="ais-InstantSearch bg-gray-100 h-screen p-4">
+      <>
         <Head>
             <title>Camping sites Demo</title>
         </Head>
-  
+
       <InstantSearch
         indexName="search-camping-sites"
         searchClient={searchClient}
       >
-        
-        <SearchBox />
-        <div className="left-panel">
-          <HierarchicalMenu attributes={['categories_lvl1', 'categories_lvl2']} />
-          <h3>Region</h3>
-          <RefinementList attribute="region" searchable={true} />
-          <h3>Price</h3>
-          <RangeInput attribute="price" header="Range Input" />
-          <h3>Dates</h3>
-          <AvailabilityDates />
-        </div>
-        <div className="right-panel">
-        
-        <div className="flex">
-          <div className="flex-auto w-full py-2 px-4">
-            <Stats />
-            <CurrentRefinements />
+        <DemoSearchBox heading="Camping sites with availability" placeholder="Search camping sites" />
+        <section className="sk-toolbar sk-toolbar--fill sk-pad">
+          <DemoStats noun={['site', 'sites']} />
+          <FiltersButton expanded={filters.expanded} onToggle={filters.toggle} />
+        </section>
+        <main className="sk-layout sk-pad" data-filters={filters.state}>
+          <aside id="sk-filters" aria-label="Filters" className="sk-filters">
+            <FilterGroup label="Dates">
+              <AvailabilityDates />
+            </FilterGroup>
+            <FilterGroup label="Price">
+              <RangeInput attribute="price" translations={{ separatorElementText: 'to', submitButtonText: 'Go' }} />
+            </FilterGroup>
+            <FilterGroup label="Region">
+              <RefinementList attribute="region" searchable={true} searchablePlaceholder="Search regions" />
+            </FilterGroup>
+            <FilterGroup label="Category">
+              <HierarchicalMenu attributes={['categories_lvl1', 'categories_lvl2']} />
+            </FilterGroup>
+          </aside>
+          <div className="sk-results">
+            <RefinementChips labels={{ price: 'Price' }} excludedAttributes={['query', ...DATE_ATTRIBUTES]} />
+            <NoResults />
+            <Sites selectedId={selectedId} onSelect={setSelectedId} />
           </div>
+          <div className="sk-map-column">
+            <div className="sk-map sk-map--camping">
+              <GeoMap apiKey={apiKey} endpoint={endpoint} selectedId={selectedId} onSelect={setSelectedId} label="Map of camping sites" />
+            </div>
           </div>
-
-          <GeoMap apiKey={apiKey} endpoint={endpoint} height={500} />
-
-          <Hits hitComponent={hitView}/>
-          <Pagination />
-        </div>
+        </main>
       </InstantSearch>
-      </div>
+      </>
     );
 }
+
+Web.getLayout = demoLayout('camping')

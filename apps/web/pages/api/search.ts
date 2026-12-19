@@ -8,7 +8,7 @@ const client = Client(
     search_settings: {
       highlight_attributes: ['title'],
       search_attributes: [{ field: 'title', weight: 3 }, 'actors', 'plot'],
-      result_attributes: ['title', 'actors', 'poster', 'plot'],
+      result_attributes: ['title', 'actors', 'poster', 'plot', 'type'],
       facet_attributes: [
         'type',
         { attribute: 'actors', field: 'actors.keyword', type: 'string' },
