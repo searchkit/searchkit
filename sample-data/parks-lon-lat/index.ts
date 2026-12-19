@@ -18,7 +18,8 @@ async function run() {
 
   const operations = data.flatMap((park: any) => [{ index: { _index: index, _id: park.id } }, park])
   const result = await client.bulk({ operations, refresh: true })
-  if (result.errors) throw new Error(JSON.stringify(result.items.filter((i: any) => i.index?.error)))
+  if (result.errors)
+    throw new Error(JSON.stringify(result.items.filter((i: any) => i.index?.error)))
   console.log(`indexed ${data.length} parks into ${index}`)
 }
 
