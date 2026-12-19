@@ -46,6 +46,23 @@ test.describe('/api/search', () => {
     expect(filtered).toBeLessThan(all)
   })
 
+  // Facet search turns letters into [lower, upper] classes; the sample data's only non-ASCII
+  // brand is "eskuché" (headphones), so a query in any case must still find it.
+  for (const facetQuery of ['eskuché', 'Eskuché', 'ESKUCHÉ', 'eSkUcHé']) {
+    test(`facet search is case insensitive for non-ASCII letters ("${facetQuery}")`, async ({
+      request
+    }) => {
+      const response = await request.post('/api/search', {
+        data: [{ indexName: 'products', params: { query: '', facetName: 'brand', facetQuery } }]
+      })
+      expect(response.ok()).toBeTruthy()
+
+      const { results } = await response.json()
+      expect(results[0].facetHits.map((hit: { value: string }) => hit.value)).toEqual(['eskuché'])
+      expect(results[0].facetHits[0].count).toBe(2)
+    })
+  }
+
   test('rejects a request with no instantsearch requests', async ({ request }) => {
     const response = await request.post('/api/search', { data: {} })
     expect(response.ok()).toBeFalsy()

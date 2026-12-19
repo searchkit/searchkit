@@ -62,6 +62,18 @@ describe('utils', () => {
       expect(createRegexQuery('a')).toBe('[aA].*')
     })
 
+    it('should be case insensitive for letters outside ASCII', () => {
+      expect(createRegexQuery('Ülke')).toBe('(.* )?[üÜ][lL][kK][eE].*')
+      expect(createRegexQuery('müller')).toBe('(.* )?[mM][üÜ][lL][lL][eE][rR].*')
+      expect(new RegExp(`^${createRegexQuery('Ülke')}$`).test('ülke')).toBe(true)
+      expect(new RegExp(`^${createRegexQuery('ÉCOLE')}$`).test('école')).toBe(true)
+    })
+
+    it('should not split astral letters or widen a letter whose case maps to several', () => {
+      expect(createRegexQuery('𐐨x')).toBe('(.* )?[𐐨𐐀][xX].*')
+      expect(createRegexQuery('ß')).toBe('ß.*')
+    })
+
     it('should be case insensitive for uppercase input', () => {
       expect(createRegexQuery('Hey')).toBe('(.* )?[hH][eE][yY].*')
       expect(createRegexQuery('HeY')).toBe('(.* )?[hH][eE][yY].*')
