@@ -64,6 +64,6 @@ exports[`Nested Filters Numeric nested filter with 2 numeric filters 1`] = `
 
 exports[`Nested Filters Numeric nested filter with 2 numeric filters: ES Request 1`] = `
 "{"index":"imdb_movies"}
-{"aggs":{"user.":{"nested":{"path":"user"},"aggs":{"user.price$_stats":{"stats":{"field":"user.price"}},"user.price$_entries":{"terms":{"field":"user.price","size":10}}}}},"query":{"bool":{"filter":[{"nested":{"path":"user","inner_hits":{},"query":{"bool":{"filter":[{"range":{"user.price":{"gte":"40"}}},{"range":{"user.price":{"lte":"140"}}}]}}}}],"must":{"match_all":{}}}},"size":20,"from":0,"_source":{"includes":["title"]},"highlight":{"pre_tags":["<em>"],"post_tags":["</em>"],"fields":{"title":{"number_of_fragments":0}}}}
+{"aggs":{"user.":{"nested":{"path":"user"},"aggs":{"user.price$_stats":{"stats":{"field":"user.price"}},"user.price$_entries":{"terms":{"field":"user.price","size":10,"order":{"parent_doc_count":"desc"}},"aggs":{"parent_doc_count":{"reverse_nested":{}}}}}}},"query":{"bool":{"filter":[{"nested":{"path":"user","inner_hits":{},"query":{"bool":{"filter":[{"range":{"user.price":{"gte":"40"}}},{"range":{"user.price":{"lte":"140"}}}]}}}}],"must":{"match_all":{}}}},"size":20,"from":0,"_source":{"includes":["title"]},"highlight":{"pre_tags":["<em>"],"post_tags":["</em>"],"fields":{"title":{"number_of_fragments":0}}}}
 "
 `;

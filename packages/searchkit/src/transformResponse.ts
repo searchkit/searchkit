@@ -1,7 +1,7 @@
 import { FacetStringResponse, SearchSettingsConfig } from './types'
 import { getHighlightFields, highlightTerm } from './highlightUtils'
 import { AlgoliaMultipleQueriesQuery, ElasticsearchResponseBody } from './types'
-import { getFacetFieldConfig, getFacetFieldType } from './utils'
+import { getBucketCount, getFacetFieldConfig, getFacetFieldType } from './utils'
 import { QueryRuleActions } from './queryRules'
 import type {
   AggregationsStatsAggregate,
@@ -64,7 +64,8 @@ function convertLatLng(value: GeoLocation) {
     const [lat, lng] = value.split(',').map((v) => parseFloat(v))
     return { lat, lng }
   } else if (Array.isArray(value)) {
-    return { lat: value[0], lng: value[1] }
+    // Elasticsearch reads a geo_point array as [lon, lat], like GeoJSON
+    return { lat: value[1], lng: value[0] }
   } else if (typeof value === 'object') {
     if ('lat' in value && 'lon' in value) {
       return {
@@ -80,7 +81,7 @@ const TermFacetResponse = (aggregation: AggregationsStringTermsAggregate) => {
   return (aggregation.buckets as AggregationsStringTermsBucket[]).reduce<FacetStringResponse>(
     (sum, bucket) => ({
       ...sum,
-      [bucket.key]: bucket.doc_count
+      [bucket.key]: getBucketCount(bucket)
     }),
     {}
   )
@@ -280,7 +281,7 @@ export const transformFacetValuesResponse = (
       )
         .replace(/<\em>/g, preTag)
         .replace(/<\/\em>/g, postTag),
-      count: entry.doc_count
+      count: getBucketCount(entry)
     })),
     exhaustiveFacetsCount: true,
     processingTimeMS: response.took

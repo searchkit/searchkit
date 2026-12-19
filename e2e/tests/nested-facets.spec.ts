@@ -54,6 +54,32 @@ test.describe('nested facets (marketplace)', () => {
       .toEqual({ marketplace: ['MediaMarkt (DE) 449'] })
   })
 
+  test('nested facet counts are numbers of products, not offers', async ({ page }) => {
+    await openMarketplace(page)
+    const market = page.getByTestId('market')
+    // 14 offers are worldwide and 11 are in GB, but some products have two of them
+    // (AirPods Pro: Apple and Amazon; iPhone 15: Currys and John Lewis)
+    await expect(market.locator('.ais-RefinementList-item')).toHaveText([
+      /Worldwide\s*11/,
+      /GB\s*9/,
+      /US\s*7/,
+      /DE\s*4/
+    ])
+
+    for (const [value, count] of [
+      ['Worldwide', 11],
+      ['GB', 9],
+      ['US', 7],
+      ['DE', 4]
+    ] as const) {
+      const checkbox = market.getByRole('checkbox', { name: new RegExp(`^${value}`) })
+      await checkbox.check()
+      await expect.poll(() => resultCount(page), `results for ${value}`).toBe(count)
+      await checkbox.uncheck()
+      await expect.poll(() => resultCount(page)).toBe(12)
+    }
+  })
+
   test('refining two facets on the same nested path', async ({ page }) => {
     await openMarketplace(page)
     await refine(page, 'market', 'US')

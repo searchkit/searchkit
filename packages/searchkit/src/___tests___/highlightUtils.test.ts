@@ -20,6 +20,10 @@ describe('highlight utils', () => {
     expect(highlightTerm('abc', '.')).toBe('abc')
   })
 
+  it('should leave the value untouched when the query is empty', () => {
+    expect(highlightTerm('some random string', '')).toBe('some random string')
+  })
+
   describe('isAllowableHighlightField', () => {
     it('should match on exact string', () => {
       expect(isAllowableHighlightField('title', ['title'])).toBeTruthy()
