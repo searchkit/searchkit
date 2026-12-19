@@ -1,21 +1,15 @@
 import {
   InstantSearch,
-  SearchBox,
-  Hits,
   Highlight,
-  DynamicWidgets,
   RefinementList,
   Pagination,
-  Stats,
   RangeInput,
-  CurrentRefinements,
-  Snippet,
-  SortBy,
   InstantSearchServerState,
   InstantSearchSSRProvider,
   HierarchicalMenu,
   ToggleRefinement,
-  getServerState
+  getServerState,
+  useHits
 } from 'react-instantsearch'
 import { renderToString } from 'react-dom/server'
 
@@ -24,31 +18,39 @@ import { GetServerSideProps } from 'next'
 import { createInstantSearchRouterNext } from 'react-instantsearch-router-nextjs'
 import singletonRouter from 'next/router'
 import Head from 'next/head'
+import { demoLayout } from '../components/demo/DemoShell'
+import {
+  DemoSearchBox,
+  DemoStats,
+  FilterGroup,
+  FiltersButton,
+  NoResults,
+  RefinementChips,
+  SortControl,
+  useFiltersPanel
+} from '../components/demo/widgets'
 
-const hitView = (props: any) => {
+function ProductHits() {
+  const { items } = useHits<any>()
+
   return (
-    <div>
-      {/* Remote product images from search hits; next/image would need every host allow-listed. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={props.hit.imageURL} alt={props.hit.name} className="hit-image" />
-      <h3>
-        <Highlight hit={props.hit} attribute="designerName" />
-      </h3>
-      <p>
-        <Highlight hit={props.hit} attribute="name" />
-      </p>
-
-      <br />
-    </div>
+    <ol className="sk-grid sk-grid--products">
+      {items.map((hit) => (
+        <li key={hit.objectID} className="sk-card">
+          {/* Remote product images from search hits; next/image would need every host allow-listed. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={hit.imageURL} alt="" className="sk-product-image" loading="lazy" />
+          <h2 className="sk-card-title">
+            <Highlight hit={hit} attribute="designerName" />
+          </h2>
+          <p className="sk-card-meta">
+            <Highlight hit={hit} attribute="name" />
+          </p>
+        </li>
+      ))}
+    </ol>
   )
 }
-
-const Panel = ({ header, children }: { header: string; children: any }) => (
-  <div className="mb-4">
-    <h3 className="mb-2">{header}</h3>
-    {children}
-  </div>
-)
 
 type WebProps = {
   serverState?: InstantSearchServerState
@@ -57,6 +59,7 @@ type WebProps = {
 }
 
 export default function Web({ serverState, url, serverUrl }: WebProps) {
+  const filters = useFiltersPanel()
   // The server-side render needs an absolute URL; the browser uses a same-origin path
   // (an absolute http:// URL would be blocked as mixed content on the https site).
   const searchClient = Client({
@@ -65,61 +68,73 @@ export default function Web({ serverState, url, serverUrl }: WebProps) {
 
   return (
     <InstantSearchSSRProvider {...serverState}>
-      <div className="ais-InstantSearch bg-gray-100 h-screen p-4">
-        <Head>
-          <title>Searchkit Ecommerce Demo</title>
-        </Head>
+      <Head>
+        <title>Searchkit Ecommerce Demo</title>
+      </Head>
 
-        <InstantSearch
-          indexName="search-ecommerce"
-          searchClient={searchClient}
-          routing={{
-            router: createInstantSearchRouterNext({
-              singletonRouter,
-              serverUrl: url
-            })
-          }}
-        >
-          <SearchBox />
-          <div className="left-panel">
-            <Panel header="Categories">
+      <InstantSearch
+        indexName="search-ecommerce"
+        searchClient={searchClient}
+        routing={{
+          router: createInstantSearchRouterNext({
+            singletonRouter,
+            serverUrl: url
+          })
+        }}
+      >
+        <DemoSearchBox heading="Fashion ecommerce" placeholder="Search fashion" />
+        <section className="sk-toolbar sk-toolbar--fill sk-pad">
+          <DemoStats noun={['result', 'results']} />
+          <div className="sk-toolbar-actions">
+            <FiltersButton expanded={filters.expanded} onToggle={filters.toggle} />
+            <SortControl
+              items={[
+                { value: 'search-ecommerce', label: 'Relevance' },
+                { value: 'search-ecommerce_price_asc', label: 'Cheapest' },
+                { value: 'search-ecommerce_price_desc', label: 'Most expensive' }
+              ]}
+            />
+          </div>
+        </section>
+        <main className="sk-layout sk-pad" data-filters={filters.state}>
+          <aside id="sk-filters" aria-label="Filters" className="sk-filters">
+            <FilterGroup label="Categories">
               <HierarchicalMenu
                 attributes={['categories_lvl1', 'categories_lvl2', 'categories_lvl3']}
               />
-            </Panel>
-            <Panel header="Designer Name">
-              <RefinementList attribute="designerName" searchable />
-            </Panel>
-            <Panel header="Price">
-              <RangeInput attribute="price" />
-            </Panel>
-            <ToggleRefinement attribute="outOfStock" label="Out of Stock" />
+            </FilterGroup>
+            <FilterGroup label="Designer">
+              <RefinementList
+                attribute="designerName"
+                searchable
+                searchablePlaceholder="Search designers"
+              />
+            </FilterGroup>
+            <FilterGroup label="Price">
+              <RangeInput
+                attribute="price"
+                translations={{ separatorElementText: 'to', submitButtonText: 'Go' }}
+              />
+            </FilterGroup>
+            <ToggleRefinement attribute="outOfStock" label="Out of stock" />
+          </aside>
+          <div className="sk-results">
+            <RefinementChips labels={{ price: 'Price' }} />
+            <NoResults />
+            <ProductHits />
+            <Pagination
+              showFirst={false}
+              showLast={false}
+              translations={{ nextPageItemText: 'Next', previousPageItemText: 'Previous' }}
+            />
           </div>
-          <div className="right-panel">
-            <div className="flex">
-              <div className="flex-auto w-full py-2 px-4">
-                <Stats />
-                <CurrentRefinements />
-              </div>
-              <div className="flex-none">
-                <SortBy
-                  items={[
-                    { value: 'search-ecommerce', label: 'Relevance' },
-                    { value: 'search-ecommerce_price_asc', label: 'Cheapest' },
-                    { value: 'search-ecommerce_price_desc', label: 'Most Expensive' }
-                  ]}
-                />
-              </div>
-            </div>
-
-            <Hits hitComponent={hitView} />
-            <Pagination />
-          </div>
-        </InstantSearch>
-      </div>
+        </main>
+      </InstantSearch>
     </InstantSearchSSRProvider>
   )
 }
+
+Web.getLayout = demoLayout('fashion')
 
 export const getServerSideProps: GetServerSideProps<WebProps> = async function getServerSideProps({
   req
