@@ -197,6 +197,43 @@ describe('filter functions', () => {
     `)
   })
 
+  it('does not read a colon inside a quoted value or a range as an attribute', () => {
+    const isFilter = `genre:"Star Wars: A New Hope" OR genre:"author: unknown"`
+    expect(transformBaseFilters(getRequest(isFilter), config)).toMatchInlineSnapshot(`
+      [
+        {
+          "query_string": {
+            "query": "genre.keyword:"Star Wars: A New Hope" OR genre.keyword:"author: unknown"",
+          },
+        },
+      ]
+    `)
+
+    const rangeFilter = `date:[2015-01-01T10:00:00 TO 2015-01-01T18:00:00]`
+    expect(transformBaseFilters(getRequest(rangeFilter), config)).toMatchInlineSnapshot(`
+      [
+        {
+          "query_string": {
+            "query": "date.field:[2015-01-01T10:00:00 TO 2015-01-01T18:00:00]",
+          },
+        },
+      ]
+    `)
+  })
+
+  it('reads a leading "-" as the NOT operator, not as part of the attribute', () => {
+    const isFilter = `-author:"Stephen King" AND genre:Horror`
+    expect(transformBaseFilters(getRequest(isFilter), config)).toMatchInlineSnapshot(`
+      [
+        {
+          "query_string": {
+            "query": "-author.keyword:"Stephen King" AND genre.keyword:Horror",
+          },
+        },
+      ]
+    `)
+  })
+
   it('should throw when field not detected', () => {
     const isFilter = `unknownField:"Stephen King"`
     expect(() =>
@@ -204,6 +241,37 @@ describe('filter functions', () => {
     ).toThrowErrorMatchingInlineSnapshot(
       `"Attribute "unknownField" is not defined as an attribute in the facet or filter search settings"`
     )
+  })
+
+  it('still checks every attribute when a quote or range is not plain', () => {
+    // Elasticsearch reads `secret:x` in both filters as a filter on the field "secret".
+    // Here the range ends at the second "]": the first one is inside the quoted bound "]".
+    const quoteInRange = `date:["]" TO "z"] OR secret:x OR genre:""`
+    expect(() =>
+      transformBaseFilters(getRequest(quoteInRange), config)
+    ).toThrowErrorMatchingInlineSnapshot(
+      `"Attribute "secret" is not defined as an attribute in the facet or filter search settings"`
+    )
+
+    // Here "{" and "}" are characters of two regular expressions, not a range.
+    const bracesInRegex = `genre:/{/ OR secret:x OR genre:/}/`
+    expect(() =>
+      transformBaseFilters(getRequest(bracesInRegex), config)
+    ).toThrowErrorMatchingInlineSnapshot(
+      `"Attribute "secret" is not defined as an attribute in the facet or filter search settings"`
+    )
+
+    // Known attributes on both sides of a range with a quoted bound are still mapped.
+    const quotedBound = `genre:["a]b" TO "z"] AND author:"Stephen King"`
+    expect(transformBaseFilters(getRequest(quotedBound), config)).toMatchInlineSnapshot(`
+      [
+        {
+          "query_string": {
+            "query": "genre.keyword:["a]b" TO "z"] AND author.keyword:"Stephen King"",
+          },
+        },
+      ]
+    `)
   })
 
   it('should throw when field is a nested field', () => {
