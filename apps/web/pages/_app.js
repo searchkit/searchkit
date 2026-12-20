@@ -2,6 +2,7 @@ import "../styles/globals.css";
 import "../styles.css";
 import 'nextra-theme-docs/style.css'
 import "@algolia/autocomplete-theme-classic";
+import "../styles/demo.css";
 import Script from "next/script";
 import { useRouter } from "next/router";
 import { useEffect } from "react";

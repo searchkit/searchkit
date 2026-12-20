@@ -18,7 +18,8 @@ export default {
   },
   "demos": {
     "title": "Demos",
-    "type": "page"
+    "type": "page",
+    "href": "/demos"
   },
   "about": {
     "title": "About",
