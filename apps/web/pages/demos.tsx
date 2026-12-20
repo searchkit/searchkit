@@ -16,7 +16,10 @@ const POSTERS: { bg: string; shapes: [d: string, fill: string][] }[] = [
     bg: '#E4572E',
     shapes: [
       ['M22 44h104v104H22z M74 156h104v104H74z', '#FFFFFF'],
-      ['M59 96a15 15 0 1 0 30 0a15 15 0 1 0 -30 0zM111 208a15 15 0 1 0 30 0a15 15 0 1 0 -30 0z', '#16181D']
+      [
+        'M59 96a15 15 0 1 0 30 0a15 15 0 1 0 -30 0zM111 208a15 15 0 1 0 30 0a15 15 0 1 0 -30 0z',
+        '#16181D'
+      ]
     ]
   },
   {
@@ -141,7 +144,12 @@ export default function Demos() {
             background="var(--sk-tile-movies)"
             artClass="sk-tile-art--movies"
             art={POSTERS.map((poster) => (
-              <svg key={poster.bg} aria-hidden="true" viewBox="0 0 200 300" style={{ background: poster.bg }}>
+              <svg
+                key={poster.bg}
+                aria-hidden="true"
+                viewBox="0 0 200 300"
+                style={{ background: poster.bg }}
+              >
                 {poster.shapes.map(([d, fill]) => (
                   <path key={d} d={d} fill={fill} fillRule="evenodd" />
                 ))}
@@ -157,12 +165,21 @@ export default function Demos() {
             art={
               <>
                 <svg aria-hidden="true" viewBox="0 10 200 220">
-                  <path d="M70 40L30 62 14 104 42 116 52 98V204H148V98L158 116 186 104 170 62 130 40Q100 62 70 40z" fill="#A62B3C" />
+                  <path
+                    d="M70 40L30 62 14 104 42 116 52 98V204H148V98L158 116 186 104 170 62 130 40Q100 62 70 40z"
+                    fill="#A62B3C"
+                  />
                   <path d="M70 40L100 72 130 40 122 34H78z M96 70h8v34h-8z" fill="#E9D9B8" />
                 </svg>
                 <svg aria-hidden="true" viewBox="0 10 200 220">
-                  <path d="M70 36L34 56 14 196 42 200 54 112V206H146V112L158 200 186 196 166 56 130 36Q100 54 70 36z" fill="#2F5D4A" />
-                  <path d="M98 46h4v160h-4z M54 196H146V206H54z M15 188l28 4-1 8-28-4z M185 188l-28 4 1 8 28-4z M70 36Q100 54 130 36l-5-4Q100 46 75 32z" fill="#E6E2D3" />
+                  <path
+                    d="M70 36L34 56 14 196 42 200 54 112V206H146V112L158 200 186 196 166 56 130 36Q100 54 70 36z"
+                    fill="#2F5D4A"
+                  />
+                  <path
+                    d="M98 46h4v160h-4z M54 196H146V206H54z M15 188l28 4-1 8-28-4z M185 188l-28 4 1 8 28-4z M70 36Q100 54 130 36l-5-4Q100 46 75 32z"
+                    fill="#E6E2D3"
+                  />
                 </svg>
               </>
             }
@@ -191,7 +208,10 @@ export default function Demos() {
             art={
               <svg aria-hidden="true" viewBox="0 0 300 220">
                 <path d="M0 200h300v12H0z" fill="#16181D" />
-                <path d="M40 200V120a100 86 0 0 1 206-6l10 86h-58l-8-66a46 46 0 0 0-92 4v62z" fill="#E4572E" />
+                <path
+                  d="M40 200V120a100 86 0 0 1 206-6l10 86h-58l-8-66a46 46 0 0 0-92 4v62z"
+                  fill="#E4572E"
+                />
               </svg>
             }
           />

@@ -28,13 +28,7 @@ export function SearchIcon({ className = 'sk-search-icon' }: { className?: strin
   )
 }
 
-export function DemoSearchBox({
-  heading,
-  placeholder
-}: {
-  heading: string
-  placeholder: string
-}) {
+export function DemoSearchBox({ heading, placeholder }: { heading: string; placeholder: string }) {
   return (
     <section className="sk-search sk-pad">
       <h1 className="sk-eyebrow">{heading}</h1>
@@ -99,13 +93,7 @@ export function useFiltersPanel() {
   }
 }
 
-export function FiltersButton({
-  expanded,
-  onToggle
-}: {
-  expanded: boolean
-  onToggle: () => void
-}) {
+export function FiltersButton({ expanded, onToggle }: { expanded: boolean; onToggle: () => void }) {
   return (
     <button
       type="button"
