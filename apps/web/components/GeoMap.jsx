@@ -21,14 +21,14 @@ function loadGoogleMaps(apiKey, endpoint) {
   return googleMapsPromise
 }
 
-// Round pins: red with a white ring, and the selected one larger, yellow with a dark ring.
+// Round pins in Searchkit indigo with a white ring; the selected one larger and darker.
 function pinIcon(google, selected) {
   return {
     path: google.maps.SymbolPath.CIRCLE,
     scale: selected ? 11 : 7,
-    fillColor: selected ? '#FFE45C' : '#E4572E',
+    fillColor: selected ? '#3730A3' : '#6366F1',
     fillOpacity: 1,
-    strokeColor: selected ? '#16181D' : '#FFFFFF',
+    strokeColor: '#FFFFFF',
     strokeWeight: selected ? 4 : 2
   }
 }

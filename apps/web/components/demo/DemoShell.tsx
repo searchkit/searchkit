@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { Schibsted_Grotesk } from 'next/font/google'
 import { useGithubStars } from '../useGithubStars'
@@ -20,44 +19,11 @@ const DEMOS: { id: DemoId; label: string; href: string }[] = [
   { id: 'autocomplete', label: 'Autocomplete', href: '/autocomplete' }
 ]
 
-type Theme = 'light' | 'dark'
-const THEME_KEY = 'searchkit-demo-theme'
-
-// Until a visitor picks a theme the CSS follows the system setting (no data-theme attribute),
-// so the server render and the first client render match and nothing flashes.
-const themeListeners = new Set<() => void>()
-function subscribeTheme(listener: () => void) {
-  themeListeners.add(listener)
-  window.addEventListener('storage', listener)
-  return () => {
-    themeListeners.delete(listener)
-    window.removeEventListener('storage', listener)
-  }
-}
-function savedTheme(): Theme | undefined {
-  const saved = window.localStorage.getItem(THEME_KEY)
-  return saved === 'light' || saved === 'dark' ? saved : undefined
-}
-
-function useDemoTheme() {
-  const theme = useSyncExternalStore(subscribeTheme, savedTheme, () => undefined)
-
-  const toggle = () => {
-    const current =
-      theme ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-    window.localStorage.setItem(THEME_KEY, current === 'dark' ? 'light' : 'dark')
-    themeListeners.forEach((listener) => listener())
-  }
-
-  return { theme, toggle }
-}
-
 export function DemoShell({ active, children }: { active: DemoId; children: React.ReactNode }) {
-  const { theme, toggle } = useDemoTheme()
   const stars = useGithubStars()
 
   return (
-    <div className={`sk-demo ${font.variable}`} data-theme={theme}>
+    <div className={`sk-demo ${font.variable}`}>
       <header className="sk-header">
         <Link href="/" className="sk-brand">
           Searchkit
@@ -79,14 +45,6 @@ export function DemoShell({ active, children }: { active: DemoId; children: Reac
             Demos
           </Link>
           <Link href="/about">About</Link>
-          <button type="button" className="sk-theme-toggle" onClick={toggle}>
-            <span className="sk-to-dark">
-              Dark<span className="sk-visually-hidden"> theme</span>
-            </span>
-            <span className="sk-to-light">
-              Light<span className="sk-visually-hidden"> theme</span>
-            </span>
-          </button>
           <a href="https://github.com/searchkit/searchkit/tree/main" className="sk-header-extra">
             GitHub
             {stars !== undefined && (
