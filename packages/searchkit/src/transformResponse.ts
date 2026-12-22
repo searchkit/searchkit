@@ -1,7 +1,7 @@
 import { FacetStringResponse, SearchSettingsConfig } from './types'
 import { getHighlightFields, highlightTerm } from './highlightUtils'
 import { AlgoliaMultipleQueriesQuery, ElasticsearchResponseBody } from './types'
-import { getBucketCount, getFacetFieldConfig, getFacetFieldType } from './utils'
+import { getBucketCount, getBucketValue, getFacetFieldConfig, getFacetFieldType } from './utils'
 import { QueryRuleActions } from './queryRules'
 import type {
   AggregationsStatsAggregate,
@@ -81,7 +81,7 @@ const TermFacetResponse = (aggregation: AggregationsStringTermsAggregate) => {
   const facetResponse: FacetStringResponse = {}
 
   for (const bucket of aggregation.buckets as AggregationsStringTermsBucket[]) {
-    facetResponse[bucket.key] = getBucketCount(bucket)
+    facetResponse[getBucketValue(bucket)] = getBucketCount(bucket)
   }
 
   return facetResponse
@@ -273,9 +273,9 @@ export const transformFacetValuesResponse = (
 
   return {
     facetHits: agg.buckets.map((entry: any) => ({
-      value: entry.key,
+      value: getBucketValue(entry),
       highlighted: highlightTerm(
-        entry.key,
+        getBucketValue(entry),
         // @ts-ignore
         instantsearchRequest.params.facetQuery || ''
       )

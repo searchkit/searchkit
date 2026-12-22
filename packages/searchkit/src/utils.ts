@@ -54,6 +54,15 @@ export const getBucketCount = (bucket: {
   [NESTED_PARENT_COUNT]?: { doc_count: number }
 }): number => bucket[NESTED_PARENT_COUNT]?.doc_count ?? bucket.doc_count
 
+/**
+ * The facet value of a terms bucket. Elasticsearch keys the buckets of a boolean field with
+ * 1 and 0, and only accepts "true" and "false" (`key_as_string`) when filtering on it.
+ */
+export const getBucketValue = <T>(bucket: { key: T; key_as_string?: string }): T | string =>
+  bucket.key_as_string === 'true' || bucket.key_as_string === 'false'
+    ? bucket.key_as_string
+    : bucket.key
+
 export const getFacetField = (
   facet_attributes: FacetAttribute[],
   attribute: FacetAttribute
