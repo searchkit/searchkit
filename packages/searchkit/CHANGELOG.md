@@ -1,5 +1,17 @@
 # searchkit
 
+## 4.19.3
+
+### Patch Changes
+
+- [#1488](https://github.com/searchkit/searchkit/pull/1488) [`a6a567e`](https://github.com/searchkit/searchkit/commit/a6a567ebb6b78b366f12ae7c1b47ab752d32fe9c) Thanks [@ofri-peretz](https://github.com/ofri-peretz)! - Facet search is now case insensitive for letters outside ASCII. Typing "Ülke" or "ÉCOLE" did not find the facet values "ülke" or "école", because only a-z were matched in both cases. The facet value regex now pairs every character that has a single-character upper and lower case form.
+
+- [#1490](https://github.com/searchkit/searchkit/pull/1490) [`c5f5ce5`](https://github.com/searchkit/searchkit/commit/c5f5ce5a328bcea3764184a177d4d567f2af4879) Thanks [@bardrop](https://github.com/bardrop)! - `_geoloc` now reads a `geo_point` stored as an array in the right order. Elasticsearch reads an array as `[lon, lat]` (like GeoJSON), but the response used the first value as the latitude, so map markers for these documents had their latitude and longitude swapped.
+
+- [#1494](https://github.com/searchkit/searchkit/pull/1494) [`230c097`](https://github.com/searchkit/searchkit/commit/230c09771e174a827e96727396154fef5859b9c4) Thanks [@Jade-GG](https://github.com/Jade-GG)! - Build facet values in linear time instead of quadratically, saving heaps of time when transforming responses with a lot of facets.
+
+- [#1473](https://github.com/searchkit/searchkit/pull/1473) [`1871b9e`](https://github.com/searchkit/searchkit/commit/1871b9e8ffcf73d1729cbf2f483a4911f998f728) Thanks [@joemcelroy](https://github.com/joemcelroy)! - Nested facet counts now count documents, not nested objects. A product with two offers in the same market counted twice for that market, so a facet value's count could be higher than the number of results refining it returns. Each nested facet's terms aggregation now has a `reverse_nested` sub-aggregation, which is used for the counts and to pick the most common values. Custom `facetQuery` aggregations are unchanged.
+
 ## 4.19.2
 
 ### Patch Changes
