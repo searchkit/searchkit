@@ -78,13 +78,13 @@ function convertLatLng(value: GeoLocation) {
 }
 
 const TermFacetResponse = (aggregation: AggregationsStringTermsAggregate) => {
-  return (aggregation.buckets as AggregationsStringTermsBucket[]).reduce<FacetStringResponse>(
-    (sum, bucket) => ({
-      ...sum,
-      [bucket.key]: getBucketCount(bucket)
-    }),
-    {}
-  )
+  const facetResponse: FacetStringResponse = {}
+
+  for (const bucket of aggregation.buckets as AggregationsStringTermsBucket[]) {
+    facetResponse[bucket.key] = getBucketCount(bucket)
+  }
+
+  return facetResponse
 }
 
 const getFacets = (response: ElasticsearchResponseBody, config: SearchSettingsConfig) => {
