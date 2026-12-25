@@ -143,12 +143,16 @@ function queryRulesWrapper(organicQuery: any, queryRuleActions: QueryRuleActions
   if (queryRuleActions.touched) {
     return {
       function_score: {
-        query: {
-          pinned: {
-            ids: queryRuleActions.pinnedDocs,
-            organic: organicQuery
-          }
-        },
+        // OpenSearch has no `pinned` query, so only send it when a rule pins documents
+        query:
+          queryRuleActions.pinnedDocs.length > 0
+            ? {
+                pinned: {
+                  ids: queryRuleActions.pinnedDocs,
+                  organic: organicQuery
+                }
+              }
+            : organicQuery,
         functions: queryRuleActions.boostFunctions
       }
     }
