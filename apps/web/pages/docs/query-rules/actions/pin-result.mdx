@@ -7,6 +7,8 @@ description: Apply a pin result action rule
 
 The `PinnedResult` action is used to pin a document to the top of the search results. 
 
+This action requires Elasticsearch. It uses the `pinned` query, which OpenSearch does not support.
+
 The `PinnedResult` action has the following properties:
 
   * `action`: The action to perform. This must be set to `PinnedResult`.

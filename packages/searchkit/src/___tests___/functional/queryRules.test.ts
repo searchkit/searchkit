@@ -111,53 +111,48 @@ describe('Integration tests for query rules', () => {
             "function_score": {
               "functions": [],
               "query": {
-                "pinned": {
-                  "ids": [],
-                  "organic": {
-                    "bool": {
-                      "should": [
-                        {
-                          "bool": {
-                            "should": [
-                              {
-                                "multi_match": {
-                                  "fields": [
-                                    "title",
-                                    "actors",
-                                    "query",
-                                  ],
-                                  "fuzziness": "AUTO:4,8",
-                                  "query": "one",
-                                },
-                              },
-                              {
-                                "multi_match": {
-                                  "fields": [
-                                    "title",
-                                    "actors",
-                                    "query",
-                                  ],
-                                  "query": "one",
-                                  "type": "bool_prefix",
-                                },
-                              },
-                            ],
+                "bool": {
+                  "should": [
+                    {
+                      "bool": {
+                        "should": [
+                          {
+                            "multi_match": {
+                              "fields": [
+                                "title",
+                                "actors",
+                                "query",
+                              ],
+                              "fuzziness": "AUTO:4,8",
+                              "query": "one",
+                            },
                           },
-                        },
-                        {
-                          "multi_match": {
-                            "fields": [
-                              "title",
-                              "actors",
-                              "query",
-                            ],
-                            "query": "one",
-                            "type": "phrase",
+                          {
+                            "multi_match": {
+                              "fields": [
+                                "title",
+                                "actors",
+                                "query",
+                              ],
+                              "query": "one",
+                              "type": "bool_prefix",
+                            },
                           },
-                        },
-                      ],
+                        ],
+                      },
                     },
-                  },
+                    {
+                      "multi_match": {
+                        "fields": [
+                          "title",
+                          "actors",
+                          "query",
+                        ],
+                        "query": "one",
+                        "type": "phrase",
+                      },
+                    },
+                  ],
                 },
               },
             },
@@ -178,6 +173,32 @@ describe('Integration tests for query rules', () => {
         }
       }) as AlgoliaMultipleQueriesQuery[]
     )
+  })
+
+  it('only sends a pinned query when a rule pins documents', async () => {
+    const mustQueries: any[] = []
+    nock('http://localhost:9200')
+      .post('/_msearch', (requestBody: any) => {
+        mustQueries.push(JSON.parse(requestBody.split('\n')[1]).query.bool.must)
+        return true
+      })
+      .times(2)
+      .reply(200, HitsResponseWithFacetFilter)
+
+    // 'testQuery' matches the QueryFilter rule, 'shawshank' the PinnedResult rule
+    for (const query of ['testQuery', 'shawshank']) {
+      await client.handleInstantSearchRequests(
+        DisjunctiveExampleRequest.map((x) => ({
+          ...x,
+          params: { ...x.params, query }
+        })) as AlgoliaMultipleQueriesQuery[]
+      )
+    }
+
+    const [filterRule, pinnedRule] = mustQueries
+    expect(filterRule.function_score.query).toHaveProperty('bool')
+    expect(filterRule.function_score.query).not.toHaveProperty('pinned')
+    expect(pinnedRule.function_score.query.pinned.ids).toEqual(['1'])
   })
 
   it('Query Filters', async () => {
