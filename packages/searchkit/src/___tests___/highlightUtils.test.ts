@@ -254,6 +254,18 @@ describe('highlight utils', () => {
       expect(getFieldValue(obj, 'messages.text')).toEqual(['Hello, world!', undefined])
     })
 
+    it('should handle arrays with items missing part of the path', () => {
+      const obj = {
+        school: [{ title: 'Oxford' }, { skills: null }, null, { skills: { name: 'math' } }]
+      }
+      expect(getFieldValue(obj, 'school.skills.name')).toEqual([
+        undefined,
+        undefined,
+        undefined,
+        'math'
+      ])
+    })
+
     it('should return undefined if the initial object is null or undefined', () => {
       expect(getFieldValue(null, 'title')).toBeUndefined()
       expect(getFieldValue(undefined, 'title')).toBeUndefined()
