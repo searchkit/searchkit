@@ -18,6 +18,7 @@ import {
   KnnSearchQuery,
   RequestOptions,
   SearchAttribute,
+  SearchAttributeConfig,
   SearchSettingsConfig
 } from './types'
 import { AlgoliaMultipleQueriesQuery, ElasticsearchSearchRequest, QueryConfig } from './types'
@@ -156,16 +157,14 @@ function queryRulesWrapper(organicQuery: any, queryRuleActions: QueryRuleActions
   return organicQuery
 }
 
-export function RelevanceQueryMatch(
-  query: string,
-  search_attributes: SearchAttribute[],
-  fuzziness: string = 'AUTO:4,8'
-) {
+function relevanceQuery(query: string, search_attributes: SearchAttribute[], fuzziness: string) {
   const getFieldsMap = (boostMultiplier: number) => {
     return search_attributes.map((attribute) => {
       return typeof attribute === 'string'
         ? attribute
-        : `${attribute.field}^${(attribute.weight || 1) * boostMultiplier}`
+        : `${attribute.nestedPath ? `${attribute.nestedPath}.` : ''}${attribute.field}^${
+            (attribute.weight || 1) * boostMultiplier
+          }`
     })
   }
 
@@ -186,7 +185,7 @@ export function RelevanceQueryMatch(
                 multi_match: {
                   query: query,
                   fields: getFieldsMap(0.5),
-                  type: 'bool_prefix'
+                  type: 'bool_prefix' as const
                 }
               }
             ]
@@ -195,13 +194,60 @@ export function RelevanceQueryMatch(
         {
           multi_match: {
             query: query,
-            type: 'phrase',
+            type: 'phrase' as const,
             fields: getFieldsMap(2)
           }
         }
       ]
     }
   }
+}
+
+type RootSearchAttribute = string | (SearchAttributeConfig & { nestedPath?: undefined })
+
+export function RelevanceQueryMatch(
+  query: string,
+  search_attributes: RootSearchAttribute[],
+  fuzziness?: string
+): ReturnType<typeof relevanceQuery>
+export function RelevanceQueryMatch(
+  query: string,
+  search_attributes: SearchAttribute[],
+  fuzziness?: string
+): QueryDslQueryContainer
+export function RelevanceQueryMatch(
+  query: string,
+  search_attributes: SearchAttribute[],
+  fuzziness: string = 'AUTO:4,8'
+): QueryDslQueryContainer {
+  const rootAttributes: SearchAttribute[] = []
+  const nestedAttributes = new Map<string, SearchAttribute[]>()
+
+  search_attributes.forEach((attribute) => {
+    const path = typeof attribute === 'string' ? undefined : attribute.nestedPath
+    if (path) {
+      nestedAttributes.set(path, [...(nestedAttributes.get(path) || []), attribute])
+    } else {
+      rootAttributes.push(attribute)
+    }
+  })
+
+  if (nestedAttributes.size === 0) return relevanceQuery(query, search_attributes, fuzziness)
+
+  // a nested field only matches from a nested query on its path
+  const clauses: QueryDslQueryContainer[] = Array.from(nestedAttributes, ([path, attributes]) => ({
+    nested: {
+      path,
+      // the best nested object counts: an average would rank down documents that have many
+      score_mode: 'max',
+      query: relevanceQuery(query, attributes, fuzziness)
+    }
+  }))
+  if (rootAttributes.length > 0) {
+    clauses.unshift(relevanceQuery(query, rootAttributes, fuzziness))
+  }
+
+  return clauses.length === 1 ? clauses[0] : { bool: { should: clauses } }
 }
 
 const getQuery = (
