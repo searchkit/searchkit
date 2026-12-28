@@ -267,16 +267,18 @@ export const transformFacetValuesResponse = (
 
   let agg = aggregations[Object.keys(aggregations)[0]] as any
 
-  if (agg && facetName && agg[facetName]) {
-    agg = agg[facetName]
+  if (agg && facetName) {
+    // a numeric facet has a `$_stats` and a `$_entries` aggregation, the latter has its values
+    const entries = `${facetName}$_entries`
+    agg = agg[facetName] || agg[entries] || aggregations[entries] || agg
   }
 
   return {
     // no aggregation when the facet is not in `facet_attributes`
     facetHits: (agg?.buckets || []).map((entry: any) => ({
-      value: entry.key,
+      value: String(entry.key),
       highlighted: highlightTerm(
-        entry.key,
+        String(entry.key),
         // @ts-ignore
         instantsearchRequest.params.facetQuery || ''
       )

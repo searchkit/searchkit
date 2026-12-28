@@ -100,4 +100,28 @@ describe('facet value search sent as a `type: "facet"` request', () => {
     expect(results[0]).toHaveProperty('nbHits', 3)
     expect((results[1] as any).facetHits).toEqual([])
   })
+
+  it.each([
+    ['numeric', undefined, (aggs: any): any => aggs],
+    ['nested numeric', 'offers', (aggs: any): any => ({ 'offers.': { doc_count: 5, ...aggs } })]
+  ])('returns the values of a %s facet', async (_, nestedPath, wrap) => {
+    const aggregations = wrap({
+      price$_stats: { count: 5, min: 10, max: 20, avg: 14, sum: 70 },
+      price$_entries: { buckets: [{ key: 10, doc_count: 3 }] }
+    })
+    const msearch = jest.fn(async () => [{ took: 1, hits: { hits: [] }, aggregations }])
+    const client = new Client({
+      connection: { msearch } as any,
+      search_settings: {
+        search_attributes: ['title'],
+        result_attributes: ['title'],
+        facet_attributes: [{ attribute: 'price', field: 'price', type: 'numeric', nestedPath }]
+      }
+    })
+    const { results } = await client.handleInstantSearchRequests([
+      { indexName: 'imdb', type: 'facet', facet: 'price', params: { facetQuery: '' } }
+    ])
+
+    expect((results[0] as any).facetHits).toEqual([{ value: '10', highlighted: '10', count: 3 }])
+  })
 })
