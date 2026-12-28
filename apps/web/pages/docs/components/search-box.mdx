@@ -29,6 +29,26 @@ The search attributes can be configured as follows:
 
 The following configuration will search the `description`, `actors` fields and an object field `released.year` with the default weight of 1. The `title` field will be weighted 3 times more than the `actors` field.
 
+### Nested fields
+
+To search a field of a [nested](https://www.elastic.co/guide/en/elasticsearch/reference/current/nested.html) object, set its `nestedPath`. The `field` is relative to that path, as for facets and sorting.
+
+```js
+{
+  search_settings: {
+    search_attributes: [
+      "name",
+      // searches marketplace.supplier
+      { field: "supplier", nestedPath: "marketplace", weight: 2 }
+    ]
+  }
+}
+```
+
+A document matches when at least one of its nested objects does, and is scored by its best one.
+
+If you customise the query with `getQuery`, it receives these attributes as configured: add the `nested` query for them yourself.
+
 ### Example: Adjusting the organic query
 
 Out of the box, Searchkit provides an Elasticsearch query that is designed to work well for most search use cases. However, you may want to customise the query to improve the relevance of the search results.

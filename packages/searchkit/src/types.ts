@@ -156,6 +156,8 @@ export interface ConfigConnection {
 export interface SearchAttributeConfig {
   field: string
   weight?: number
+  /** Path to nested field (e.g., 'marketplace' for marketplace.supplier) */
+  nestedPath?: string
 }
 
 export type FacetAttribute = string | FacetFieldConfig | CustomFacetConfig
