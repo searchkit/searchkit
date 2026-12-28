@@ -272,7 +272,8 @@ export const transformFacetValuesResponse = (
   }
 
   return {
-    facetHits: agg.buckets.map((entry: any) => ({
+    // no aggregation when the facet is not in `facet_attributes`
+    facetHits: (agg?.buckets || []).map((entry: any) => ({
       value: entry.key,
       highlighted: highlightTerm(
         entry.key,

@@ -19,7 +19,17 @@ export * from './filterUtils'
  */
 const normalizeFacetRequest = (request: AlgoliaMultipleQueriesQuery): AlgoliaMultipleQueriesQuery =>
   request.type === 'facet' && request.facet
-    ? { ...request, params: { ...request.params, facetName: request.facet, hitsPerPage: 0 } }
+    ? {
+        ...request,
+        params: {
+          ...request.params,
+          facetName: request.facet,
+          hitsPerPage: 0,
+          maxValuesPerFacet:
+            (request.params?.maxFacetHits as number | undefined) ??
+            request.params?.maxValuesPerFacet
+        }
+      }
     : request
 
 export default class Searchkit {

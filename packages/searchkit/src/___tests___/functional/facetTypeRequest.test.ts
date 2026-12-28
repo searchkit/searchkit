@@ -63,4 +63,41 @@ describe('facet value search sent as a `type: "facet"` request', () => {
     expect(results[0]).toHaveProperty('nbHits', 3)
     expect(results[1]).toHaveProperty('facetHits')
   })
+
+  it('returns up to `maxFacetHits` values', async () => {
+    const { client, msearch } = createClient()
+    const size = async (extra: Record<string, number | undefined>) => {
+      msearch.mockClear()
+      await client.handleInstantSearchRequests([
+        { ...facetTypeRequest[0], params: { ...params, ...extra } }
+      ])
+      return (msearch.mock.calls[0][0][0].body as any).aggs.type.terms.size
+    }
+
+    expect(await size({ maxFacetHits: 40 })).toBe(40)
+    expect(await size({ maxFacetHits: 5, maxValuesPerFacet: 100 })).toBe(5)
+    expect(await size({ maxFacetHits: undefined, maxValuesPerFacet: 100 })).toBe(100)
+    expect(await size({ maxFacetHits: undefined })).toBe(10)
+  })
+
+  it('returns no value for a facet that is not configured, and keeps the other results', async () => {
+    const { client, msearch } = createClient()
+    msearch.mockImplementation(
+      async (requests) =>
+        requests.map(({ body }: any) => ({
+          took: 1,
+          hits: { total: { value: 3, relation: 'eq' }, max_score: null, hits: [] },
+          ...(body.aggs && {
+            aggregations: { type: { buckets: [{ key: 'movie', doc_count: 3 }] } }
+          })
+        })) as any
+    )
+    const { results } = await client.handleInstantSearchRequests([
+      { indexName: 'imdb', params: { query: '', facets: ['type'] } },
+      { indexName: 'imdb', type: 'facet', facet: 'unknown', params }
+    ])
+
+    expect(results[0]).toHaveProperty('nbHits', 3)
+    expect((results[1] as any).facetHits).toEqual([])
+  })
 })
