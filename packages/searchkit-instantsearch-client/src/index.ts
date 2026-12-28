@@ -110,24 +110,21 @@ class InstantSearchElasticsearchAdapter {
       })
 
       if (!response.ok) {
-        const errorResult = this.handleError(
+        // not cached: the same search must reach the server again
+        return this.handleError(
           new Error(`Search request failed with status ${response.status}: ${response.statusText}`),
           instantsearchRequests
         )
-        this.cache[key] = errorResult
-        return errorResult
       }
 
       const results = await response.json()
       this.cache[key] = results
       return results
     } catch (error) {
-      const errorResult = this.handleError(
+      return this.handleError(
         error instanceof Error ? error : new Error(String(error)),
         instantsearchRequests
       )
-      this.cache[key] = errorResult
-      return errorResult
     }
   }
 
