@@ -45,7 +45,7 @@ To search a field of a [nested](https://www.elastic.co/guide/en/elasticsearch/re
 }
 ```
 
-A document matches when at least one of its nested objects does, and is scored by its best one.
+A document matches on its other search attributes, on at least one of its nested objects, or on both. Each nested path adds the score of its best matching object to the score of the other attributes.
 
 If you customise the query with `getQuery`, it receives these attributes as configured: add the `nested` query for them yourself.
 

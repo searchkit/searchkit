@@ -18,6 +18,7 @@ import {
   KnnSearchQuery,
   RequestOptions,
   SearchAttribute,
+  SearchAttributeConfig,
   SearchSettingsConfig
 } from './types'
 import { AlgoliaMultipleQueriesQuery, ElasticsearchSearchRequest, QueryConfig } from './types'
@@ -156,11 +157,7 @@ function queryRulesWrapper(organicQuery: any, queryRuleActions: QueryRuleActions
   return organicQuery
 }
 
-function relevanceQuery(
-  query: string,
-  search_attributes: SearchAttribute[],
-  fuzziness: string
-): QueryDslQueryContainer {
+function relevanceQuery(query: string, search_attributes: SearchAttribute[], fuzziness: string) {
   const getFieldsMap = (boostMultiplier: number) => {
     return search_attributes.map((attribute) => {
       return typeof attribute === 'string'
@@ -188,7 +185,7 @@ function relevanceQuery(
                 multi_match: {
                   query: query,
                   fields: getFieldsMap(0.5),
-                  type: 'bool_prefix'
+                  type: 'bool_prefix' as const
                 }
               }
             ]
@@ -197,7 +194,7 @@ function relevanceQuery(
         {
           multi_match: {
             query: query,
-            type: 'phrase',
+            type: 'phrase' as const,
             fields: getFieldsMap(2)
           }
         }
@@ -206,6 +203,18 @@ function relevanceQuery(
   }
 }
 
+type RootSearchAttribute = string | (SearchAttributeConfig & { nestedPath?: undefined })
+
+export function RelevanceQueryMatch(
+  query: string,
+  search_attributes: RootSearchAttribute[],
+  fuzziness?: string
+): ReturnType<typeof relevanceQuery>
+export function RelevanceQueryMatch(
+  query: string,
+  search_attributes: SearchAttribute[],
+  fuzziness?: string
+): QueryDslQueryContainer
 export function RelevanceQueryMatch(
   query: string,
   search_attributes: SearchAttribute[],

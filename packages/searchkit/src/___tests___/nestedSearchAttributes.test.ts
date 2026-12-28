@@ -61,12 +61,23 @@ describe('nested search attributes', () => {
       'marketplace',
       'variants'
     ])
+    const fields = query.bool.should.map((clause: any) =>
+      JSON.stringify(clause).match(/[\w.]+(?=\^)/g)
+    )
+    expect(new Set(fields[1])).toEqual(new Set(['marketplace.supplier', 'marketplace.market']))
+    expect(new Set(fields[2])).toEqual(new Set(['variants.sku']))
   })
 
   it('sends only the nested query when every search attribute is nested', () => {
     expect(RelevanceQueryMatch('sony', [supplier])).toEqual({
       nested: expect.objectContaining({ path: 'marketplace' })
     })
+  })
+
+  it('keeps the precise return type without nested attributes', () => {
+    // checked by the compiler: `bool.should` is an array, neither is optional
+    const root = RelevanceQueryMatch('sony', ['name', { field: 'brand', weight: 2 }])
+    expect(root.bool.should.length).toBe(2)
   })
 
   it('passes the fuzziness on to the nested query', () => {
