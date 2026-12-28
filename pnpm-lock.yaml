@@ -678,8 +678,8 @@ importers:
         specifier: ^1.5.1
         version: 1.5.1(node-fetch@2.7.0)(supports-color@8.1.1)
       instantsearch.js:
-        specifier: ^4.122.0
-        version: 4.122.0(algoliasearch@4.27.0)
+        specifier: ^5.0.1
+        version: 5.0.1(algoliasearch@4.27.0)
       jest:
         specifier: 29.1.2
         version: 29.1.2(@types/node@18.18.9)(supports-color@8.1.1)(ts-node@10.9.1(@types/node@18.18.9)(typescript@4.9.5))
@@ -2915,6 +2915,11 @@ packages:
     peerDependencies:
       algoliasearch: '>= 3.1 < 6'
 
+  algoliasearch-helper@4.0.1:
+    resolution: {integrity: sha512-MsXkBx94ov1Opp+Nu7P/TKkiAPSE5rWZUoM5Erfkk3gvz7LMVvY80WrdTLYfkcQhpYb01k15kHn27tzpvfEK1A==}
+    peerDependencies:
+      algoliasearch: '>= 4 < 6'
+
   algoliasearch@4.27.0:
     resolution: {integrity: sha512-C88C5grLa5VOCp9eYZJt+q99ik7yNdm92l7Q9+4XK0Md8kL05Lg8l2v9ZVX0uMW3mH9pAFxMMXlLOvqNumA4lw==}
 
@@ -4483,8 +4488,14 @@ packages:
   inline-style-parser@0.2.9:
     resolution: {integrity: sha512-IttN8BqKLxzUrnTqHI+/hwAJQItBAUjdoHERCDv+oOuX48VP6bzW8+QjOXSfoevzq3YrYAwX1uLHp8TqO9yIeg==}
 
+  instantsearch-core@1.0.1:
+    resolution: {integrity: sha512-PO8sPxsnOwf8mVYJfBGq62hllvCJ/QuMN6k83dXzxZm2k8LHRzBmH6FBthlKqqgtIEoK9m3ekifzZrJ//Iugrw==}
+
   instantsearch-ui-components@0.45.0:
     resolution: {integrity: sha512-jn6qwc6XRSRZ3N8PdGdeqSzWXR8xJrvcGkCKoBtZgSqrPnoifplzIX0jY9brCOy573V6FGEcZiMcETlLTLemRA==}
+
+  instantsearch-ui-components@1.0.1:
+    resolution: {integrity: sha512-53k6e/7mN8daIFuG1vuvDyTmvTnJOcbJoh19npRepdznuGH5zd0qYYvJGl/eaL/L6MqM3xearQn238Fc9yB7Ug==}
 
   instantsearch.css@8.1.0:
     resolution: {integrity: sha512-rPhcAZ02bLwUn3iOXbldZW/yl+17guWoH3qWYZ8nQEwNBx5+wZ6Bv8mFqqK448+R2aU4nbFKIhmoTIPXI5Zobg==}
@@ -4501,6 +4512,11 @@ packages:
     resolution: {integrity: sha512-u/xeCT1DaxPioJnSm3hV4lNAojlhbjGrpX5fHO6+RJjpDFv/MgYxiIOdaIRowmt5F0v/3QCm+Un5f4jy1/+emA==}
     peerDependencies:
       algoliasearch: '>= 3.1 < 6'
+
+  instantsearch.js@5.0.1:
+    resolution: {integrity: sha512-YgkOuRd6VT+qml3WoMzytEG26oB/rrQZ7XUgHAiMHenD4Qk7rXzv+xD7gMk5dKu6zlVsWGsTW3A0UJvBndDmWw==}
+    peerDependencies:
+      algoliasearch: '>= 4 < 6'
 
   internal-slot@1.0.6:
     resolution: {integrity: sha512-Xj6dv+PsbtwyPpEflsejS+oIZxmMlV44zAhG479uYu89MsjcYOhCFnNyKrkJrihbsiasQyY0afoCl/9BLR65bg==}
@@ -9163,6 +9179,10 @@ snapshots:
       '@algolia/events': 4.0.1
       algoliasearch: 4.27.0
 
+  algoliasearch-helper@4.0.1(algoliasearch@4.27.0):
+    dependencies:
+      algoliasearch: 4.27.0
+
   algoliasearch@4.27.0:
     dependencies:
       '@algolia/cache-browser-local-storage': 4.27.0
@@ -11240,9 +11260,25 @@ snapshots:
 
   inline-style-parser@0.2.9: {}
 
+  instantsearch-core@1.0.1(algoliasearch@4.27.0):
+    dependencies:
+      '@swc/helpers': 0.5.18
+      '@types/dom-speech-recognition': 0.0.1
+      algoliasearch-helper: 4.0.1(algoliasearch@4.27.0)
+      search-insights: 2.17.3
+    transitivePeerDependencies:
+      - algoliasearch
+
   instantsearch-ui-components@0.45.0:
     dependencies:
       '@swc/helpers': 0.5.18
+
+  instantsearch-ui-components@1.0.1(algoliasearch@4.27.0):
+    dependencies:
+      '@swc/helpers': 0.5.18
+      instantsearch-core: 1.0.1(algoliasearch@4.27.0)
+    transitivePeerDependencies:
+      - algoliasearch
 
   instantsearch.css@8.1.0: {}
 
@@ -11283,6 +11319,20 @@ snapshots:
       htm: 3.1.1
       preact: 10.18.2
       qs: 6.9.9
+      search-insights: 2.17.3
+
+  instantsearch.js@5.0.1(algoliasearch@4.27.0):
+    dependencies:
+      '@swc/helpers': 0.5.18
+      '@types/dom-speech-recognition': 0.0.1
+      '@types/google.maps': 3.66.10
+      algoliasearch: 4.27.0
+      algoliasearch-helper: 4.0.1(algoliasearch@4.27.0)
+      htm: 3.1.1
+      instantsearch-core: 1.0.1(algoliasearch@4.27.0)
+      instantsearch-ui-components: 1.0.1(algoliasearch@4.27.0)
+      preact: 10.18.2
+      react: 19.3.1
       search-insights: 2.17.3
 
   internal-slot@1.0.6:

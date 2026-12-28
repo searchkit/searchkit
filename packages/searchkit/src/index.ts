@@ -12,6 +12,16 @@ export * from './types'
 export * from './Transporter'
 export * from './filterUtils'
 
+/**
+ * InstantSearch 5 searches facet values through `client.search`, with a `type: 'facet'` request
+ * naming the facet in `facet`. Earlier versions name it in `params.facetName`, which is what the
+ * request and response transformers read.
+ */
+const normalizeFacetRequest = (request: AlgoliaMultipleQueriesQuery): AlgoliaMultipleQueriesQuery =>
+  request.type === 'facet' && request.facet
+    ? { ...request, params: { ...request.params, facetName: request.facet, hitsPerPage: 0 } }
+    : request
+
 export default class Searchkit {
   private transporter: Transporter
 
@@ -33,15 +43,17 @@ export default class Searchkit {
   }
 
   async handleInstantSearchRequests(
-    instantsearchRequests: readonly AlgoliaMultipleQueriesQuery[],
+    requests: readonly AlgoliaMultipleQueriesQuery[],
     requestOptions?: RequestOptions
   ) {
-    if (!instantsearchRequests || Array.isArray(instantsearchRequests) === false) {
-      console.log({ instantsearchRequests })
+    if (!requests || Array.isArray(requests) === false) {
+      console.log({ instantsearchRequests: requests })
       throw new Error(
         'No instantsearch requests provided. Check that the data you are providing from API request is correct. Likely you are not passing the request body correctly, its still a JSON string or the API is not a POST request.'
       )
     }
+
+    const instantsearchRequests = requests.map(normalizeFacetRequest)
 
     const queryRules = this.config.search_settings.query_rules || []
 
