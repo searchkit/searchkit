@@ -259,6 +259,11 @@ export const transformFacetValuesResponse = (
   response: ElasticsearchResponseBody,
   instantsearchRequest: AlgoliaMultipleQueriesQuery
 ) => {
+  // a failed search must not look like a facet without values
+  if ('error' in response) {
+    throw new Error(`Facet search failed: ${JSON.stringify(response.error)}`)
+  }
+
   const aggregations = response.aggregations || {}
   const facetName = instantsearchRequest?.params?.facetName
 
@@ -270,7 +275,7 @@ export const transformFacetValuesResponse = (
   if (agg && facetName) {
     // a numeric facet has a `$_stats` and a `$_entries` aggregation, the latter has its values
     const entries = `${facetName}$_entries`
-    agg = agg[facetName] || agg[entries] || aggregations[entries] || agg
+    agg = agg[entries] || aggregations[entries] || agg[facetName] || agg
   }
 
   return {
