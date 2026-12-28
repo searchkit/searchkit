@@ -34,7 +34,9 @@ function createEmptyResult(request: MultipleQueriesQuery) {
     exhaustiveNbHits: true,
     query: request.params?.query ?? '',
     params: '',
-    index: request.indexName
+    index: request.indexName,
+    // a facet value search of InstantSearch 5
+    ...((request as { type?: string }).type === 'facet' && { facetHits: [] })
   }
 }
 
