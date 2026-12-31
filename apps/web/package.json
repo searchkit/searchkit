@@ -7,7 +7,8 @@
     "build": "next build",
     "postbuild": "next-sitemap",
     "start": "next start",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "eslint . --max-warnings 0",
+    "garden": "vibegarden --no-init"
   },
   "dependencies": {
     "@algolia/autocomplete-js": "^1.19.12",
@@ -38,6 +39,7 @@
     "eslint-config-custom": "workspace:*",
     "tailwindcss": "^3.4.19",
     "tsconfig": "workspace:*",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vibegarden": "^0.6.20"
   }
 }

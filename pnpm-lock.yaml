@@ -288,6 +288,9 @@ importers:
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
+      vibegarden:
+        specifier: ^0.6.20
+        version: 0.6.20
 
   e2e:
     devDependencies:
@@ -6625,6 +6628,11 @@ packages:
     engines: {node: '>=14.17'}
     hasBin: true
 
+  typescript@6.0.3:
+    resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
   unbox-primitive@1.0.2:
     resolution: {integrity: sha512-61pPlCD9h51VoreyJ0BReideM3MDKMKnh6+V9L08331ipq6Q8OFXZYiqP6n/tbHx4s5I9uRhcye6BrbkizkBDw==}
 
@@ -6752,6 +6760,11 @@ packages:
 
   vfile@6.0.1:
     resolution: {integrity: sha512-1bYqc7pt6NIADBJ98UiG0Bn/CHIVOoZ/IyEkqIruLg0mE1BKzkOXY2D6CSqQIcKqgadppE5lrxgWXJmXd7zZJw==}
+
+  vibegarden@0.6.20:
+    resolution: {integrity: sha512-pKFlK1/zYx0fBiGlX35fDpcSZHXO6f6lGRH2e6RZAfNWjryokr8P3c8zanjyzCcTKcL/dCgAt64qRdwJePC97Q==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   vite@6.4.6:
     resolution: {integrity: sha512-RtsraAwEG68idOA6iUOoIpOlcSKROnf815aIq9qHTSrDNpLoBrBa12suyfcEd8qn0xwOVQI1Yhm1GbmTjF600A==}
@@ -14444,6 +14457,8 @@ snapshots:
 
   typescript@5.9.3: {}
 
+  typescript@6.0.3: {}
+
   unbox-primitive@1.0.2:
     dependencies:
       call-bind: 1.0.5
@@ -14627,6 +14642,10 @@ snapshots:
       '@types/unist': 3.0.2
       unist-util-stringify-position: 4.0.0
       vfile-message: 4.0.2
+
+  vibegarden@0.6.20:
+    dependencies:
+      typescript: 6.0.3
 
   vite@6.4.6(@types/node@18.18.9)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1):
     dependencies:
