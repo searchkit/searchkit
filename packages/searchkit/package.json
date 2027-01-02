@@ -44,7 +44,7 @@
   },
   "devDependencies": {
     "@algolia/client-search": "^4.27.0",
-    "@elastic/elasticsearch": "^8.9.0",
+    "@elastic/elasticsearch": "^8.17.0",
     "@types/jest": "^29.1.1",
     "cross-fetch": "^4.1.0",
     "eslint": "^9.39.0",

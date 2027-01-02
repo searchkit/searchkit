@@ -276,7 +276,9 @@ const getQuery = (
     knn: knnQueryDsl ? knnQueryDsl : undefined,
     // in hybrid mode (knn + keyword query), is displaying results and query is not empty
     rank:
-      hasKnn && !hasNoQuery && size > 0 && query !== '' ? { rrf: { window_size: size } } : undefined
+      hasKnn && !hasNoQuery && size > 0 && query !== ''
+        ? { rrf: { rank_window_size: size } }
+        : undefined
   }
 }
 
